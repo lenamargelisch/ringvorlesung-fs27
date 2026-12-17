@@ -359,7 +359,7 @@ function renderFacts(){
 }
 
 // programm
-const MODES=[['zwei','Zwei Teile'],['chrono','Chronologisch'],['fach','Nach Fach'],['status','Nach Status']];
+const MODES=[['zwei','Zwei Teile'],['chrono','Nach Datum'],['fach','Nach Fach']];
 try{mode=localStorage.getItem('rv-mode')||mode}catch(e){}
 if(!MODES.some(m=>m[0]==mode))mode='zwei';
 const edBtn=t=>ro?'':`<button type="button" class="ed" data-edit="${esc(t.id)}">Bearbeiten</button>`;
