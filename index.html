@@ -5,48 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ringvorlesung FS 2027</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0c1716);--ink:light-dark(#10201f,#e8efec);--mute:light-dark(#566765,#9fb1ad);
---deep:#0f3b3a;--deep2:light-dark(#e3eeeb,#132a28);--line:light-dark(#d5e0dd,#26403d);
---acc:#e0a100;--acc2:light-dark(#fff3d1,#3a2f0c);
---t1:light-dark(#2f7d74,#5fbfb2);--t2:light-dark(#b5652b,#e59a63);--t3:light-dark(#5b5fb0,#9a9ef0);
---good:light-dark(#2f8f5b,#47b97a);--ok:light-dark(#e7c34a,#b99a2c);--no:light-dark(#e9ecec,#1d2a29);--ask:light-dark(#9db4f0,#4d64a6);--fix:light-dark(#10201f,#e8efec)}
+--bg:light-dark(#f5f3ef,#141211);--card:light-dark(#ffffff,#1e1b19);--ink:light-dark(#1a1a1a,#efebe5);--mute:light-dark(#6b6b6b,#a9a39b);
+--deep:#E3001B;--deep2:light-dark(#efebe5,#2a2623);--line:light-dark(#e4e0da,#3a3531);
+--acc:#d79b1c;--acc2:light-dark(#fff6e0,#3a2c10);
+--t1:light-dark(#2F5E8C,#7fa9d6);--t2:light-dark(#3E7D5A,#7cc39a);--t3:light-dark(#B07A1E,#e0b05a);
+--good:light-dark(#23673f,#4fb27a);--ok:light-dark(#e7c34a,#b99a2c);--no:light-dark(#e9ecec,#1d2a29);--ask:light-dark(#9db4f0,#4d64a6);--fix:light-dark(#10201f,#e8efec)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Frutiger,'Frutiger Neue LT Pro','Source Sans 3','Helvetica Neue',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:inherit;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
 .band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--deep);color:#eaf4f1}
+header{background:var(--deep);color:#fff}
 header h1{font-size:clamp(32px,5vw,52px)}
-header p{margin:.6em 0 0;max-width:60ch;color:#b9d3cd}
+header p{margin:.6em 0 0;max-width:60ch;color:#ffe1e4}
 .facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:22px}
-.facts b{display:block;font:600 34px/1 Fraunces,Georgia,serif;color:#fff}
-.facts b.a{color:var(--acc)}
-.facts span{font-size:14px;color:#b9d3cd}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.facts b{display:block;font-weight:700;font-size:36px;line-height:1;color:#fff}
+.facts b.a{color:#ffd66b}
+.facts span{font-size:14px;color:#ffe1e4}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px)}
 nav a{flex:none;padding:14px 14px 12px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
-nav a[aria-current]{color:var(--ink);border-color:var(--acc)}
+nav a[aria-current]{color:var(--ink);border-color:var(--deep)}
 nav a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 section[hidden]{display:none}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 22px}
 .bar label{font-weight:500;margin-right:4px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
-:root[data-theme=dark] button[aria-pressed=true]{background:#5fbfb2;color:#0c1716}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button[aria-pressed=true]{background:#5fbfb2;color:#0c1716}}
+
+
 .note{font-size:14px;color:var(--mute);margin:6px 0 0}
 .grp{margin-bottom:34px}
 .grp h2{font-size:clamp(24px,3vw,32px);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
-.grp h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.grp h2 small{font-weight:400;font-size:15px;letter-spacing:0;color:var(--mute)}
 .grp>p{margin:6px 0 0;color:var(--mute);max-width:70ch}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin-top:16px}
-.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:6px;border-left:6px solid var(--c,var(--line))}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:6px;border-left:6px solid var(--c,var(--line))}
 .card.open{border-style:dashed;border-left-style:solid;background:var(--acc2)}
 .card.free{opacity:.7}
 .card .d{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -108,7 +108,7 @@ table.m{border-collapse:separate;border-spacing:3px;font-size:14px}
 .slots{display:flex;flex-wrap:wrap;gap:6px}
 .sc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .sc button{min-height:40px;font-size:14px}
-.verdict{margin-top:26px;padding:20px 22px;border-radius:14px;background:var(--deep);color:#eaf4f1}
+.verdict{margin-top:26px;padding:20px 22px;border-radius:14px;background:var(--deep);color:#fff}
 .verdict h3{font-size:24px;color:#fff}
 .verdict p{margin:8px 0 0;max-width:70ch}
 .verdict button{margin-top:12px;background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
@@ -120,7 +120,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 .card .ed{align-self:flex-start;margin-top:auto;min-height:36px;font-size:14px;padding:0 12px}
 .card .nt{font-size:14px;background:var(--deep2);border-radius:8px;padding:6px 10px;margin:0;white-space:pre-wrap}
 .addbtn{background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 dialog form{padding:22px;display:grid;gap:12px}
 dialog h2{font-size:26px}
@@ -128,7 +128,7 @@ dialog h2{font-size:26px}
 @media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}}
 .fd{display:grid;gap:4px;font-size:14px;font-weight:500}
 .fd.w{grid-column:1/-1}
-input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%}
 textarea{min-height:80px;resize:vertical}
 input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
@@ -137,9 +137,9 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 .err{color:#b42318;font-size:14px;margin:0}
 .err:empty{display:none}
 .take{background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
-.gate{position:fixed;inset:0;z-index:20;background:var(--deep);color:#eaf4f1;display:grid;place-items:center;padding:16px}
+.gate{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}
 .gate[hidden]{display:none}
-.gate form{background:var(--bg);color:var(--ink);border-radius:18px;padding:26px;width:min(420px,100%);display:grid;gap:14px}
+.gate form{background:var(--card);color:var(--ink);border-radius:18px;padding:26px;width:min(420px,100%);display:grid;gap:14px}
 .gate h1{font-size:32px}
 .gate .pri{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
 .seedbox{margin-top:14px}
