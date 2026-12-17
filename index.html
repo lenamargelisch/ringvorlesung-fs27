@@ -8,11 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f5f3ef,#141211);--card:light-dark(#ffffff,#1e1b19);--ink:light-dark(#1a1a1a,#efebe5);--mute:light-dark(#6b6b6b,#a9a39b);
---deep:#E3001B;--deep2:light-dark(#efebe5,#2a2623);--line:light-dark(#e4e0da,#3a3531);
---acc:#d79b1c;--acc2:light-dark(#fff6e0,#3a2c10);
---t1:light-dark(#2F5E8C,#7fa9d6);--t2:light-dark(#3E7D5A,#7cc39a);--t3:light-dark(#B07A1E,#e0b05a);
---good:light-dark(#23673f,#4fb27a);--ok:light-dark(#e7c34a,#b99a2c);--no:light-dark(#e9ecec,#1d2a29);--ask:light-dark(#9db4f0,#4d64a6);--fix:light-dark(#10201f,#e8efec)}
+--bg:light-dark(#f6f1e9,#1a1714);--card:light-dark(#fffdf9,#24201c);--ink:light-dark(#2b2520,#efe7dc);--mute:light-dark(#75695c,#ab9f90);
+--head:#3f342c;--uni:#E3001B;--deep:light-dark(#9c4a2f,#d98b6a);--on-deep:light-dark(#fff,#1a1714);--deep2:light-dark(#efe6d8,#2f2924);--line:light-dark(#e6ddd0,#3b342d);
+--acc:light-dark(#d9b26a,#c99d55);--acc2:light-dark(#f8eedb,#352c1e);
+--p1:light-dark(#b5603f,#d98b6a);--p2:light-dark(#6f7d45,#a4b277);--p3:light-dark(#c0913a,#ddb064);--p4:light-dark(#8c8073,#b3a698);
+--good:light-dark(#5f7a3e,#93ad6c);--ok:light-dark(#d9b26a,#b8924d);--no:light-dark(#ece4d8,#2c2621);--ask:light-dark(#9fb0b8,#5e7079);--fix:light-dark(#2b2520,#efe7dc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -20,13 +20,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Frutiger,'Fru
 h1,h2,h3{font-family:inherit;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
 .band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-header{background:var(--deep);color:#fff}
+header{background:var(--head);color:#fff;border-top:6px solid var(--uni)}
 header h1{font-size:clamp(32px,5vw,52px)}
-header p{margin:.6em 0 0;max-width:60ch;color:#ffe1e4}
+header p{margin:.6em 0 0;max-width:60ch;color:#e9dccd}
 .facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:22px}
 .facts b{display:block;font-weight:700;font-size:36px;line-height:1;color:#fff}
-.facts b.a{color:#ffd66b}
-.facts span{font-size:14px;color:#ffe1e4}
+.facts b.a{color:#f0c987}
+.facts span{font-size:14px;color:#e9dccd}
 nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px)}
 nav a{flex:none;padding:14px 14px 12px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
@@ -37,7 +37,7 @@ section[hidden]{display:none}
 .bar label{font-weight:500;margin-right:4px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--on-deep)}
 
 
 .note{font-size:14px;color:var(--mute);margin:6px 0 0}
@@ -54,10 +54,10 @@ button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:
 .card .t{margin:0}
 .card .f{font-size:14px;color:var(--mute)}
 .chip{display:inline-block;font-size:13px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--deep2);white-space:nowrap}
-.chip.anzufragen{background:var(--acc);color:#1c1500}
+.chip.anzufragen{background:var(--acc);color:#2b2008}
 .chip.fix{background:var(--fix);color:var(--bg)}
-.chip.gut{background:var(--good);color:#fff}
-.chip.mögl{background:var(--ok);color:#1c1500}
+.chip.gut{background:var(--good);color:var(--on-deep)}
+.chip.mögl{background:var(--ok);color:#2b2008}
 /* matrix */
 .scroll{overflow-x:auto}
 table.m{border-collapse:separate;border-spacing:3px;font-size:14px}
@@ -69,7 +69,7 @@ table.m{border-collapse:separate;border-spacing:3px;font-size:14px}
 .m td.g{background:var(--good)}.m td.o{background:var(--ok)}.m td.n{background:var(--no)}.m td.a{background:var(--ask)}.m td.f{background:var(--fix)}.m td.x{background:repeating-linear-gradient(45deg,var(--no) 0 4px,transparent 4px 8px)}
 .m td.pl{outline:3px solid var(--acc);outline-offset:-1px}
 .m td.pl::after{content:"●";color:var(--ink);font-size:11px}
-.m td.g.pl::after,.m td.f.pl::after{color:#fff}
+.m td.g.pl::after,.m td.f.pl::after{color:var(--bg)}
 .m tfoot th,.m tfoot td{font-size:13px;color:var(--mute);font-weight:500}
 .legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;font-size:14px;padding:0;list-style:none}
 .legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px}
@@ -81,8 +81,8 @@ table.m{border-collapse:separate;border-spacing:3px;font-size:14px}
 .days span,.days button{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:0;min-height:0;border:0;font-size:14px}
 .days .we{color:var(--mute)}
 .days .hol{background:var(--no);color:var(--mute)}
-.days button{background:var(--c);color:#fff;font-weight:600}
-.days button.op{background:var(--acc);color:#1c1500}
+.days button{background:var(--c);color:var(--on-deep);font-weight:600}
+.days button.op{background:var(--acc);color:#2b2008}
 .days button.sel{outline:3px solid var(--ink);outline-offset:1px}
 .calgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:860px){.calgrid{grid-template-columns:minmax(0,1fr)}}
@@ -108,10 +108,10 @@ table.m{border-collapse:separate;border-spacing:3px;font-size:14px}
 .slots{display:flex;flex-wrap:wrap;gap:6px}
 .sc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .sc button{min-height:40px;font-size:14px}
-.verdict{margin-top:26px;padding:20px 22px;border-radius:14px;background:var(--deep);color:#fff}
+.verdict{margin-top:26px;padding:20px 22px;border-radius:14px;background:var(--head);color:#fff}
 .verdict h3{font-size:24px;color:#fff}
 .verdict p{margin:8px 0 0;max-width:70ch}
-.verdict button{margin-top:12px;background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
+.verdict button{margin-top:12px;background:#f0c987;border-color:#f0c987;color:#2b2008;font-weight:600}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
 @media(max-width:600px){table{font-size:13px}}
@@ -119,7 +119,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 .state:empty{display:none}
 .card .ed{align-self:flex-start;margin-top:auto;min-height:36px;font-size:14px;padding:0 12px}
 .card .nt{font-size:14px;background:var(--deep2);border-radius:8px;padding:6px 10px;margin:0;white-space:pre-wrap}
-.addbtn{background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
+.addbtn{background:var(--acc);border-color:var(--acc);color:#2b2008;font-weight:600}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0006}
 dialog::backdrop{background:#0008}
 dialog form{padding:22px;display:grid;gap:12px}
@@ -132,17 +132,26 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radiu
 textarea{min-height:80px;resize:vertical}
 input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
-.acts .pri{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+.acts .pri{background:var(--deep);border-color:var(--deep);color:var(--on-deep);font-weight:600}
 .acts .del{margin-right:auto;color:#b42318}
 .err{color:#b42318;font-size:14px;margin:0}
 .err:empty{display:none}
-.take{background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
-.gate{position:fixed;inset:0;z-index:20;background:var(--deep);color:#fff;display:grid;place-items:center;padding:16px}
+.take{background:var(--acc);border-color:var(--acc);color:#2b2008;font-weight:600}
+.gate{position:fixed;inset:0;z-index:20;background:var(--head);border-top:6px solid var(--uni);color:#fff;display:grid;place-items:center;padding:16px}
 .gate[hidden]{display:none}
 .gate form{background:var(--card);color:var(--ink);border-radius:18px;padding:26px;width:min(420px,100%);display:grid;gap:14px}
 .gate h1{font-size:32px}
-.gate .pri{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+.gate .pri{background:var(--deep);border-color:var(--deep);color:var(--on-deep);font-weight:600}
 .seedbox{margin-top:14px}
+.teile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:0 0 26px}
+.teil{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:6px solid var(--c)}
+.teil b{display:block;font-size:17px}
+.teil p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.teil.mini{border-top-width:1px;border-left:6px solid var(--c);padding:10px 14px}
+.teilbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:-10px 0 22px;font-size:14px;color:var(--mute)}
+.teilbar i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:var(--c)}
+.grp h2 i{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--c);align-self:center}
+.grp>p.desc{color:var(--ink);font-size:16px}
 </style>
 </head>
 <body>
@@ -227,6 +236,13 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 </form></dialog>
 <datalist id="gruppen"></datalist>
 
+<dialog id="dM" aria-labelledby="dMh"><form id="fM" method="dialog">
+<h2 id="dMh">Teile beschreiben</h2>
+<p class="note" style="margin:0">Titel und kurze Beschreibung je Teil. Sie erscheinen über den Karten, im Kalender und in der Empfehlung.</p>
+<div class="fg" id="mfields"></div>
+<p class="err" id="m-err"></p>
+<div class="acts"><button type="button" id="m-cancel">Abbrechen</button><button type="submit" class="pri">Speichern</button></div>
+</form></dialog>
 <dialog id="dE" aria-labelledby="dEh"><form id="fE" method="dialog">
 <h2 id="dEh">Anfrage bearbeiten</h2>
 <div class="fg">
@@ -243,9 +259,19 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P=['Teil I · Deutungen und Ordnungen','Teil II · Lebensräume und Risiken','Begleitprogramm'];
-const P3=['I · Umwelt deuten und ordnen','II · Umwelt lesen und aneignen','III · Umwelt als Risiko und Ressource','Begleitprogramm'];
-const teilC=['var(--t1)','var(--t2)','var(--t3)','var(--t3)'];
+const DEF={
+ zwei:[{t:'Deutungen und Ordnungen',d:'Wie antike Gesellschaften ihre Umwelt gedeutet, geordnet und geregelt haben: in religiösen Texten, in Geographie und Recht, in Literatur und Philosophie. Mit Schroer, Bloch, Dimopoulou, Schwitter und King.'},
+       {t:'Lebensräume und Risiken',d:'Umwelt als materielle Lebensgrundlage und als Gefahr: Klima, Wasser, Naturereignisse und Landschaften, erschlossen über Archäologie, Pollen- und Klimadaten. Mit Heitz/Triozzi, Kiener, Mango, Rohr und den noch Anzufragenden.'}],
+ drei:[{t:'Umwelt deuten und ordnen',d:'Religiöse, geographische und rechtliche Ordnungen von Mensch und Natur. Mit Schroer, Bloch und Dimopoulou.'},
+       {t:'Umwelt lesen und aneignen',d:'Wie antike Literatur und Philosophie Umwelt darstellen und wie die Environmental Humanities sie heute aufgreifen. Mit Schwitter und King.'},
+       {t:'Umwelt als Risiko und Ressource',d:'Lebensräume, Klima, Naturgefahren und Wasserversorgung aus archäologischer und naturwissenschaftlicher Sicht. Mit Heitz/Triozzi, Kiener, Mango und Rohr.'}]};
+let M=JSON.parse(JSON.stringify(DEF));
+const RN=['I','II','III'];
+const C2=['var(--p1)','var(--p2)','var(--p4)'],C3=['var(--p1)','var(--p3)','var(--p2)','var(--p4)'];
+const P=[0,1].map(i=>'Teil I'.replace('I',RN[i])+' · '+DEF.zwei[i].t).concat('Begleitprogramm');
+const tname=(k,i)=>`Teil ${RN[i]} · ${M[k][i]?.t||DEF[k][i].t}`;
+let mode='zwei';
+const colOf=t=>mode=='drei'?(t.teil3>=0?C3[t.teil3]:'var(--line)'):(C2[t.teil??2]||C2[2]);
 const ANT={anzufragen:'Noch anzufragen',angefragt:'Angefragt',zugesagt:'Zugesagt',abgesagt:'Abgesagt'};
 
 // Umfrage (fester Stand, nicht bearbeitbar)
@@ -278,37 +304,39 @@ function renderFacts(){
  const d=T.filter(t=>t.datum&&!t.ferien),k=d.filter(t=>t.name),o=d.filter(isOpen),a=E.filter(e=>e.antwort=='anzufragen'||e.antwort=='angefragt');
  $('facts').innerHTML=[[d.length,'Termine'],[k.length,'Vorträge besetzt'],[o.length,'Termine noch offen','a'],[a.length,'Anfragen ausstehend','a']].map(([n,t,c])=>`<div><b class="${c||''}">${n}</b><span>${t}</span></div>`).join('');
  const s=T.filter(t=>t.datum).sort(byDate);
- $('tl').innerHTML=s.map(t=>`<div class="${isOpen(t)?'op':t.ferien?'fr':''}" style="--c:${teilC[t.teil]||teilC[2]}" title="${esc(fmt(t.datum)+' '+(t.name||(t.ferien?'Ferien':'offen')))}"></div>`).join('');
+ $('tl').innerHTML=s.map(t=>`<div class="${isOpen(t)?'op':t.ferien?'fr':''}" style="--c:${colOf(t)}" title="${esc(fmt(t.datum)+' '+(t.name||(t.ferien?'Ferien':'offen')))}"></div>`).join('');
  $('tlk').innerHTML=s.map(t=>`<span>${short(t.datum)}</span>`).join('');
  $('gruppen').innerHTML=[...new Set(T.map(t=>t.gruppe).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('');
 }
 
 // programm
 const MODES=[['zwei','Zwei Teile (aktuell)'],['drei','Drei Teile (Rückfall)'],['chrono','Chronologisch'],['fach','Nach Fach'],['status','Nach Status']];
-let mode='zwei';
 try{mode=localStorage.getItem('rv-mode')||mode}catch(e){}
 const edBtn=t=>ro?'':`<button type="button" class="ed" data-edit="${esc(t.id)}">Bearbeiten</button>`;
 const card=t=>{
  const nt=t.notiz?`<p class="nt">${esc(t.notiz)}</p>`:'';
  if(isOpen(t))return `<article class="card open"><div class="d"><span>${fmt(t.datum)}</span>${chip(t.status||'anzufragen')}</div><h3>Offen</h3>${t.titel?`<p class="f">${esc(t.titel)}</p>`:''}${nt}${edBtn(t)}</article>`;
  if(t.ferien)return `<article class="card free"><div class="d"><span>${fmt(t.datum)}</span></div><h3>${esc(t.name||'Ferien')}</h3><p class="f">${esc(t.titel||'Keine Vorlesung')}</p>${edBtn(t)}</article>`;
- return `<article class="card" style="--c:${teilC[t.teil]||teilC[2]}"><div class="d"><span>${fmt(t.datum)}</span>${chip(t.status)}</div><h3>${esc(t.name)}</h3><p class="t">${esc(t.titel)}${t.zusatz?` <span class="f">(${esc(t.zusatz)})</span>`:''}</p><p class="f">${esc(t.fach)}</p>${nt}${edBtn(t)}</article>`};
+ return `<article class="card" style="--c:${colOf(t)}"><div class="d"><span>${fmt(t.datum)}</span>${chip(t.status)}</div><h3>${esc(t.name)}</h3><p class="t">${esc(t.titel)}${t.zusatz?` <span class="f">(${esc(t.zusatz)})</span>`:''}</p><p class="f">${esc(t.fach)}</p>${nt}${edBtn(t)}</article>`};
 const cnt=a=>{const k=a.filter(t=>t.name&&!t.ferien).length,o=a.filter(isOpen).length;return `${k} Vortr${k==1?'ag':'äge'}${o?` · ${o} offen`:''}`};
-const grp=(h,a,desc)=>a.length?`<div class="grp"><h2>${esc(h)}<small>${esc(cnt(a))}</small></h2>${desc?`<p>${esc(desc)}</p>`:''}<div class="cards">${a.map(card).join('')}</div></div>`:'';
+const grp=(h,a,desc,c,keep)=>a.length||keep?`<div class="grp"><h2>${c?`<i style="--c:${c}"></i>`:''}${esc(h)}<small>${esc(cnt(a))}</small></h2>${desc?`<p class="${c?'desc':''}">${esc(desc)}</p>`:''}<div class="cards">${a.map(card).join('')}</div></div>`:'';
+const legend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2,n=k=='drei'?3:2;
+ if(mode=='zwei'||mode=='drei')return `<div class="teilbar">Die Farben zeigen die Teile der ${k=='drei'?'Gliederung in drei Teilen':'aktuellen Gliederung in zwei Teilen'}.${ro?'':' <button type="button" class="ed" id="editM">Teile beschreiben</button>'}</div>`;
+ return `<div class="teilbar">Farben nach Teil (zwei Teile): ${[0,1].map(i=>`<span><i style="--c:${C2[i]}"></i>${esc(tname('zwei',i))}</span>`).join('')}<span><i style="--c:var(--p4)"></i>Begleitprogramm</span><span><i style="--c:var(--acc)"></i>Termin offen</span></div>`};
 function renderProg(){
  $('ord').innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${k==mode}">${t}</button>`).join('');
  $('add').hidden=ro||!ready;
  const S=[...T].sort(byDate);let h='';
  if(!ready){$('prog').innerHTML='';return}
  if(!S.length){$('prog').innerHTML='<div class="grp"><h2>Noch keine Termine</h2><p>Die Planung ist noch leer. Du kannst den Stand aus der Excel-Datei übernehmen oder mit «Termin hinzufügen» selbst anfangen.</p>'+(ro?'':'<button type="button" class="addbtn seedbox" id="seed">Stand aus der Excel-Datei übernehmen</button>')+'</div>';return}
- if(mode=='zwei')h=[0,1,2].map(i=>grp(P[i],S.filter(t=>(t.teil??2)==i))).join('');
- else if(mode=='drei')h=[0,1,2].map(i=>grp('Teil '+P3[i],S.filter(t=>t.teil3==i))).join('')+grp('Reserve und Abschluss',S.filter(t=>!(t.teil3>=0)&&!t.ferien),'Gilt, wenn mindestens zwei der drei Angefragten absagen: Die frei bleibenden Termine dienen als Reserve oder für eine Abschlussdiskussion.')+grp('Begleitprogramm',S.filter(t=>t.teil3==3));
+ if(mode=='zwei')h=[0,1].map(i=>grp(tname('zwei',i),S.filter(t=>(t.teil??2)==i),M.zwei[i]?.d,C2[i],1)).join('')+grp('Begleitprogramm',S.filter(t=>t.teil==2),'',C2[2]);
+ else if(mode=='drei')h=`<p class="note" style="margin:-10px 0 20px">Rückfallplan: gilt, wenn mindestens zwei der drei Angefragten absagen.</p>`+[0,1,2].map(i=>grp(tname('drei',i),S.filter(t=>t.teil3==i),M.drei[i]?.d,C3[i],1)).join('')+grp('Reserve und Abschluss',S.filter(t=>!(t.teil3>=0)&&!t.ferien),'Die frei bleibenden Termine dienen als Reserve oder für eine Abschlussdiskussion.','var(--line)')+grp('Begleitprogramm',S.filter(t=>t.teil3==3),'',C3[3]);
  else if(mode=='chrono')h=grp('Alle Termine',S);
  else if(mode=='fach'){const gs=[...new Set(S.filter(t=>t.name&&!t.ferien).map(t=>t.gruppe||'Ohne Fachgruppe'))];h=gs.map(g=>grp(g,S.filter(t=>t.name&&!t.ferien&&(t.gruppe||'Ohne Fachgruppe')==g))).join('')+grp('Noch offen',S.filter(isOpen))}
  else{const ks=['fix','zugesagt','Passt gut','Möglich','anzufragen','geplant','abgesagt'];const L={fix:'Fix','zugesagt':'Zugesagt','Passt gut':'Termin passt gut','Möglich':'Termin möglich','anzufragen':'Noch anzufragen','geplant':'Geplant','abgesagt':'Abgesagt'};h=ks.map(k=>grp(L[k],S.filter(t=>!t.ferien&&(t.status||(isOpen(t)?'anzufragen':''))==k))).join('')}
- $('prog').innerHTML=h;
+ $('prog').innerHTML=legend()+h;
 }
-$('ord').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('rv-mode',mode)}catch(_){}renderProg()});
+$('ord').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('rv-mode',mode)}catch(_){}renderAll()});
 
 // matrix
 function renderMx(){
@@ -334,7 +362,7 @@ function renderCal(){
   let c='<b>Mo</b><b>Di</b><b>Mi</b><b>Do</b><b>Fr</b><b>Sa</b><b>So</b>'+'<span></span>'.repeat(off);
   for(let d=1;d<=days;d++){
    const iso=`2027-${pad(m)}-${pad(d)}`,l=byD[iso]?.[0],wd=(off+d-1)%7;
-   if(l&&!l.ferien)c+=`<button type="button" data-d="${iso}" class="${isOpen(l)?'op':''}${iso==sel?' sel':''}" style="--c:${teilC[l.teil]||teilC[2]}" aria-label="${esc(fmt(iso)+': '+(isOpen(l)?'offen':l.name))}">${d}</button>`;
+   if(l&&!l.ferien)c+=`<button type="button" data-d="${iso}" class="${isOpen(l)?'op':''}${iso==sel?' sel':''}" style="--c:${colOf(l)}" aria-label="${esc(fmt(iso)+': '+(isOpen(l)?'offen':l.name))}">${d}</button>`;
    else if(HOL[iso]||l?.ferien)c+=`<span class="hol" title="${esc(HOL[iso]||l.name||'Ferien')}">${d}</span>`;
    else c+=`<span class="${wd>4?'we':''}">${d}</span>`;
   }
@@ -342,7 +370,7 @@ function renderCal(){
  const nod=T.filter(t=>!t.datum),fer=T.filter(t=>t.ferien&&t.datum);
  $('detail').innerHTML=(byD[sel]||[]).map(card).join('')+`<ul class="side">${nod.map(t=>`<li><b>Ohne Datum:</b> ${esc(t.name||'offen')}${t.fach?', '+esc(t.fach):''}</li>`).join('')}${fer.map(t=>`<li>${esc(t.name||'Ferien')}: ${fmt(t.datum)} keine Vorlesung</li>`).join('')}${Object.entries(HOL).map(([d,t])=>`<li>${t}: ${short(d)}</li>`).join('')}</ul>`;
 }
-$('callegend').innerHTML=[[teilC[0],P[0]],[teilC[1],P[1]],['var(--acc)','Termin offen'],['var(--no)','Feiertag / Ferien']].map(([c,t])=>`<li><i style="background:${c}"></i>${esc(t)}</li>`).join('');
+const calLegend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2;$('callegend').innerHTML=[...[0,1,2].slice(0,k=='drei'?3:2).map(i=>[C[i],tname(k,i)]),['var(--acc)','Termin offen'],['var(--no)','Feiertag / Ferien']].map(([c,t])=>`<li><i style="background:${c}"></i>${esc(t)}</li>`).join('')};
 $('months').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;sel=b.dataset.d;renderCal()});
 
 // externe
@@ -363,7 +391,7 @@ ${ro?'':`<div><dt>Stand</dt><dd class="sc" role="group" aria-label="Stand ${esc(
 </dl>${take}${ro?'':`<button type="button" class="ed" data-eedit="${esc(e.id)}">Termin, Thema, Notiz</button>`}</article>`}).join('');
  const ab=E.filter(e=>e.antwort=='abgesagt').length,zu=E.filter(e=>e.antwort=='zugesagt').length;
  $('verdict').innerHTML=!ready||!E.length?'':ab>=2
- ?`<h3>Zurück auf drei Teile</h3><p>${ab} von ${E.length} haben abgesagt, Teil II wäre zu schmal. Gliederung: I · Umwelt deuten und ordnen (Schroer, Bloch, Dimopoulou), II · Umwelt lesen und aneignen (Schwitter, King), III · Umwelt als Risiko und Ressource (Heitz, Kiener, Mango, Rohr). Freie Termine werden Reserve oder Abschlussdiskussion.</p><button type="button" data-go="drei">Programm in drei Teilen ansehen</button>`
+ ?`<h3>Zurück auf drei Teile</h3><p>${ab} von ${E.length} haben abgesagt, Teil II wäre zu schmal. Gliederung: ${[0,1,2].map(i=>esc(tname('drei',i))).join(', ')}. Freie Termine werden Reserve oder Abschlussdiskussion.</p><button type="button" data-go="drei">Programm in drei Teilen ansehen</button>`
  :`<h3>Zwei Teile bleiben</h3><p>${zu} Zusage${zu==1?'':'n'}, ${ab} Absage${ab==1?'':'n'}. Erst wenn mindestens zwei der drei Angefragten absagen, wechseln wir auf drei Teile.</p><button type="button" data-go="zwei">Programm in zwei Teilen ansehen</button>`;
 }
 
@@ -432,6 +460,21 @@ $('v-externe').addEventListener('click',async e=>{
  else if(b.dataset.go){mode=b.dataset.go;renderProg();location.hash='programm'}
 });
 
+// teile-dialog
+const MF=[['zwei',0],['zwei',1],['drei',0],['drei',1],['drei',2]];
+function openM(){
+ $('mfields').innerHTML=MF.map(([k,i])=>`<label class="fd w">${k=='zwei'?'Zwei Teile':'Drei Teile'} · Teil ${RN[i]} · Titel<input id="m-${k}${i}t" autocomplete="off"></label><label class="fd w">Beschreibung<textarea id="m-${k}${i}d"></textarea></label>`).join('');
+ for(const[k,i] of MF){$(`m-${k}${i}t`).value=M[k][i]?.t||'';$(`m-${k}${i}d`).value=M[k][i]?.d||''}
+ $('m-err').textContent='';$('dM').showModal();
+}
+document.addEventListener('click',e=>{if(e.target.id=='editM')openM()});
+$('m-cancel').addEventListener('click',()=>$('dM').close());
+$('fM').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const o={zwei:[0,1].map(i=>({t:$(`m-zwei${i}t`).value.trim()||DEF.zwei[i].t,d:$(`m-zwei${i}d`).value.trim()})),drei:[0,1,2].map(i=>({t:$(`m-drei${i}t`).value.trim()||DEF.drei[i].t,d:$(`m-drei${i}d`).value.trim()}))};
+ if(await save('meta/teile',o,$('m-err')))$('dM').close();
+});
+
 // routing
 const VW=['programm','kalender','verfuegbarkeit','externe'];
 function route(){
@@ -440,14 +483,14 @@ function route(){
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
 }
 addEventListener('hashchange',route);
-function renderAll(){renderFacts();renderProg();renderCal();renderExt()}
+function renderAll(){renderFacts();renderProg();renderCal();calLegend();renderExt()}
 renderMx();renderAll();route();
 
 // data
 const SEED=[{"op": "set", "path": "talks/t01", "data": {"datum": "2027-02-24", "teil": 0, "teil3": 0, "name": "Silvia Schroer", "fach": "Altes Testament, Bern", "gruppe": "Theologie & Judaistik", "status": "Passt gut", "titel": "Die Numinosität der Umwelt in der Hebräischen Bibel", "zusatz": "Eröffnung", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t02", "data": {"datum": "2027-03-03", "teil": 0, "teil3": 0, "name": "René Bloch", "fach": "Judaistik, Bern", "gruppe": "Theologie & Judaistik", "status": "Möglich", "titel": "Antike Anthropogeographie und die jüdische Diaspora", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t03", "data": {"datum": "2027-03-10", "teil": 0, "teil3": 0, "name": "Athina Dimopoulou", "fach": "Antikes griechisches Recht, Athen", "gruppe": "Recht", "status": "fix", "titel": "Das Verhältnis von Mensch und Natur im griechischen Recht", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t04", "data": {"datum": "2027-03-17", "teil": 0, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Alternativtermin, falls ein Thema besser zu Teil I passt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t05", "data": {"datum": "2027-03-24", "teil": 0, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Frei geworden, da Leonard Kiener in Teil II wechselt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t06", "data": {"datum": "2027-03-31", "teil": 0, "teil3": -1, "name": "Osterferien", "fach": "", "gruppe": "", "status": "", "titel": "Keine Vorlesung", "zusatz": "", "ferien": true, "notiz": ""}}, {"op": "set", "path": "talks/t07", "data": {"datum": "2027-04-07", "teil": 0, "teil3": 1, "name": "Raphael Schwitter", "fach": "Klassische Philologie, Bern", "gruppe": "Philologie & Philosophie", "status": "Passt gut", "titel": "Zerrissene Eingeweide und vernarbte Haut: Ökokritik in der griechisch-römischen Antike", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t08", "data": {"datum": "2027-04-14", "teil": 0, "teil3": 1, "name": "Richard King", "fach": "Philosophie, Bern", "gruppe": "Philologie & Philosophie", "status": "Passt gut", "titel": "Green Antiquity? Aneignung und (Miss)brauch griechischer Philosophie durch die Environmental Humanities", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t09", "data": {"datum": "2027-04-21", "teil": 1, "teil3": 2, "name": "Caroline Heitz / Nick Triozzi", "fach": "Prähistorische Archäologie, Bern", "gruppe": "Archäologie", "status": "Passt gut", "titel": "Climate archaeological perspectives on prehistoric wetland sites around the Alps", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t10", "data": {"datum": "2027-04-28", "teil": 1, "teil3": 2, "name": "Leonard Kiener", "fach": "Alte Geschichte, Bern", "gruppe": "Geschichte", "status": "Passt gut", "titel": "Neues Thema zu Pollendiagrammen (naturwissenschaftlich)", "zusatz": "Titel folgt", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t11", "data": {"datum": "2027-05-05", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Tag vor Auffahrt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t12", "data": {"datum": "2027-05-12", "teil": 1, "teil3": 2, "name": "Elena Mango", "fach": "Archäologie des Mittelmeerraums, Bern", "gruppe": "Archäologie", "status": "Passt gut", "titel": "Beyond History – Natural Hazards in the Western Mediterranean, a case study", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t13", "data": {"datum": "2027-05-19", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t14", "data": {"datum": "2027-05-26", "teil": 1, "teil3": 2, "name": "Christian Rohr", "fach": "Umwelt- und Klimageschichte, Bern", "gruppe": "Geschichte", "status": "Passt gut", "titel": "Trink- und Nutzwasserversorgung als zentrale Herausforderung griechischer und römischer Städte", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t15", "data": {"datum": "2027-06-02", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t16", "data": {"datum": "", "teil": 2, "teil3": 3, "name": "Exkursion Basel", "fach": "Antikenmuseum Basel", "gruppe": "Begleitprogramm", "status": "geplant", "titel": "Ausstellung «Auf und davon! Menschen seit Jahrtausenden unterwegs»", "zusatz": "Datum noch offen", "ferien": false, "notiz": ""}}, {"op": "set", "path": "externe/huebner", "data": {"reihe": 1, "name": "Sabine Hübner", "inst": "Alte Geschichte, Universität Basel", "gruppe": "Geschichte", "thema": "Klimawandel und Wassermangel im römischen Ägypten: Abwanderung aus den Dörfern des Fayum im 3. Jh. n. Chr.", "bezug": "Passt zu Mango (Naturgefahren) und Rohr (Wasserversorgung); zeitlich nahe an von Rummel. Alternativ am 17.03. als Einstimmung auf die Exkursion nach Basel (Ausstellung «Auf und davon!» zu Migration) oder in die Exkursion selbst einbinden.", "slots": ["2027-03-17", "2027-05-05", "2027-05-19", "2027-06-02"], "best": "", "antwort": "anzufragen", "termin": "", "notiz": ""}}, {"op": "set", "path": "externe/rummel", "data": {"reihe": 2, "name": "Philipp von Rummel", "inst": "Prähistorische Archäologie, FU Berlin", "gruppe": "Archäologie", "thema": "Environmental Crisis in the 4th Century CE: Dendroarchäologie und Dendroklimatologie in Norddeutschland im 3./4. Jh. n. Chr. (Projekt mit Ingo Heinrich und Lothar Schulte, DAI). Erste Ergebnisse deuten auf Dürren und Ernteausfälle um 265–282 n. Chr.", "bezug": "Ergänzt Hübner: Krise des 3. Jh. im Norden statt in Ägypten; methodisch nahe am Oeschger-Zentrum.", "slots": ["2027-05-05", "2027-05-19", "2027-06-02"], "best": "", "antwort": "anzufragen", "termin": "", "notiz": ""}}, {"op": "set", "path": "externe/oeschger", "data": {"reihe": 3, "name": "Oeschger-Zentrum (N.N.)", "inst": "Oeschger-Zentrum für Klimaforschung, Universität Bern", "gruppe": "Naturwissenschaften", "thema": "Klimarekonstruktion für die Antike aus naturwissenschaftlicher Sicht (z. B. Baumringe, Eisbohrkerne, Seesedimente); Klimaschwankungen der Römerzeit und Spätantike.", "bezug": "Methodische Grundlage für Teil II; passt direkt nach Heitz und Kiener (05.05.).", "slots": ["2027-05-05", "2027-05-19", "2027-06-02"], "best": "2027-05-05", "antwort": "anzufragen", "termin": "", "notiz": ""}}];
 const FIREBASE_CONFIG={apiKey:"AIzaSyAFL2Mz01jBDTiJwjrsDEqiyrPAQaZ2VuA",authDomain:"kolloquium-fs27.firebaseapp.com",projectId:"kolloquium-fs27",storageBucket:"kolloquium-fs27.firebasestorage.app",messagingSenderId:"1255013128",appId:"1:1255013128:web:7ac9ef69cfaba81e7f0abd"};
 let BOARD='';
-const COL={talks:'candidates',externe:'slots'};
+const COL={talks:'candidates',externe:'slots',meta:'meta'};
 const CODE_HASH='28ce00c2f67969aad8a8484ceb93939e5b7c377553ecdd6d43da26bc34494c88';
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -460,8 +503,9 @@ async function connect(){
   fdb=F.getFirestore(initializeApp(FIREBASE_CONFIG));
  }catch(e){ro=true;setState('Die Datenbank konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden.');renderAll();return}
  const ref=p=>{const[c,i]=p.split('/');return F.doc(fdb,'boards',BOARD,COL[c]||c,i)};
- db={doc:p=>({set:d=>F.setDoc(ref(p),d),delete:()=>F.deleteDoc(ref(p))}),
+ db={doc:p=>({set:d=>F.setDoc(ref(p),d),delete:()=>F.deleteDoc(ref(p)),onSnapshot:(cb,err)=>F.onSnapshot(ref(p),cb,err)}),
   collection:c=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(fdb,'boards',BOARD,COL[c]||c),cb,err)})};
+ db.doc('meta/teile').onSnapshot(d=>{const x=d.exists()?d.data():null;M={zwei:[0,1].map(i=>({...DEF.zwei[i],...(x?.zwei?.[i]||{})})),drei:[0,1,2].map(i=>({...DEF.drei[i],...(x?.drei?.[i]||{})}))};renderAll()},e=>console.warn(e));
  const got={t:false,e:false};
  const timer=setTimeout(()=>setState('Die Daten sind gerade nicht erreichbar. Die Seite versucht es weiter.'),10000);
  const done=()=>{if(got.t&&got.e){clearTimeout(timer);ready=true;if(/geladen|erreichbar/.test($('state').textContent))setState('');renderAll()}};
