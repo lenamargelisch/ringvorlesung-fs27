@@ -361,8 +361,8 @@ function renderFacts(){
 
 // programm
 const MODES=[['zwei','Thematisch'],['epoche','Chronologisch'],['fach','Nach Fach']];
-const EP=['Prähistorie','Alter Orient und Hebräische Bibel','Griechische Antike','Hellenismus und griechisch-römische Antike','Römische Kaiserzeit','Spätantike','Epochenübergreifend'];
-const EPDEF={'caroline heitz / nick triozzi':0,'silvia schroer':1,'athina dimopoulou':2,'richard king':2,'raphael schwitter':3,'rené bloch':3,'christian rohr':3,'elena mango':3,'sabine hübner':4,'philipp von rummel':5,'leonard kiener':6,'oeschger-zentrum (n.n.)':6};
+const EP=['Prähistorie','Alter Orient und Hebräische Bibel','Griechische Antike','Hellenismus und griechisch-römische Antike','Römische Antike','Spätantike','Epochenübergreifend'];
+const EPDEF={'caroline heitz / nick triozzi':0,'silvia schroer':1,'athina dimopoulou':2,'richard king':2,'raphael schwitter':3,'rené bloch':3,'christian rohr':3,'elena mango':3,'sabine hübner':4,'philipp von rummel':5,'leonard kiener':4,'oeschger-zentrum (n.n.)':6};
 const epOf=t=>t.epoche!=null&&t.epoche!==''&&t.epoche>=0?+t.epoche:(EPDEF[(t.name||'').toLowerCase().trim()]??-1);
 try{mode=localStorage.getItem('rv-mode')||mode}catch(e){}
 if(!MODES.some(m=>m[0]==mode))mode='zwei';
