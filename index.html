@@ -377,6 +377,35 @@ const grp=(h,a,desc,c,keep)=>a.length||keep?`<div class="grp"><h2>${c?`<i style=
 const legend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2,n=k=='drei'?3:2;
  if(mode=='zwei'||mode=='drei')return `<div class="teilbar">Die Farben zeigen die beiden Teile.${ro?'':' <button type="button" class="ed" id="editM">Teile beschreiben</button>'}</div>`;
  return `<div class="teilbar">Farben nach Teil: ${[0,1].map(i=>`<span><i style="--c:${C2[i]}"></i>${esc(tname('zwei',i))}</span>`).join('')}<span><i style="--c:var(--p4)"></i>Begleitprogramm</span><span><i style="--c:var(--open)"></i>Termin offen</span><span><i class="xx"></i>Keine Vorlesung / abgesagt</span></div>`};
+// Reihenfolge auf die Mittwoche verteilen, so dass die Umfrage möglichst gut passt
+function seqPlan(A,lab,how){
+ const D2=WEDS.filter(d=>!T.some(t=>t.datum==d&&t.ferien));
+ const info=n=>U.some(r=>nrm(r[0])==nrm(n))||E.some(x=>nrm(x.name)==nrm(n)&&(x.slots||[]).length);
+ const sc=(t,d)=>{const a=avOf(t.name,d);if(a=='g'||a=='f')return 3;if(a=='o'||a=='a')return 1;return info(t.name)?-100:0};
+ const n=A.length,m=D2.length;if(!n)return '';
+ if(n>m)return `<p class="note">Mehr Vorträge als Termine, keine Reihenfolge möglich.</p>`;
+ const fit=L=>{const NEG=-1e9,P=Array.from({length:n+1},()=>Array(m+1).fill(NEG));for(let j=0;j<=m;j++)P[0][j]=0;
+  for(let i=1;i<=n;i++)for(let j=i;j<=m;j++)P[i][j]=Math.max(P[i][j-1],P[i-1][j-1]+sc(L[i-1],D2[j-1]));
+  const as=Array(n);for(let i=n,j=m;i>0;){if(j>i&&P[i][j]==P[i][j-1])j--;else{as[i-1]=D2[j-1];i--;j--}}return {v:P[n][m],as}};
+ // innerhalb einer Gruppe darf die Reihenfolge wechseln
+ const G=[];for(const t of A){const g=lab(t);if(!G.length||G[G.length-1].g!=g)G.push({g,a:[]});G[G.length-1].a.push(t)}
+ const perms=a=>a.length<=1?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
+ const PG=G.map(g=>g.a.length<=5?perms(g.a):[g.a]);let best=null,cnt0=0;
+ const walk=(k,acc)=>{if(cnt0>20000)return;if(k==PG.length){cnt0++;const r=fit(acc);if(!best||r.v>best.v)best={...r,L:acc};return}for(const q of PG[k])walk(k+1,acc.concat(q))};
+ walk(0,[]);A=best.L;const as=best.as;
+ const FL={3:'Passt gut',1:'Möglich',0:'keine Angabe','-100':'Nicht möglich'};
+ const R=A.map((t,i)=>{const s0=sc(t,as[i]),a=avOf(t.name,as[i]);return {t,d:as[i],s:s0,l:a=='f'?'fix':a=='a'?'anzufragen':FL[s0]}});
+ const gut=R.filter(r=>r.s==3).length,mog=R.filter(r=>r.s==1).length,no=R.filter(r=>r.s<0).length,mv=R.filter(r=>r.d!=r.t.datum).length;
+ let h=`<div class="state" style="margin:-6px 0 20px">So sähe das Programm aus, wenn die Vorträge ${esc(how)} aufeinander folgen. Die Seite verteilt sie in dieser Reihenfolge auf die Mittwoche, so dass die Umfrage möglichst gut passt. <b>${gut} von ${n}</b> auf einem Wunschtermin, ${mog} «möglich»${no?`, <b style="color:var(--deep)">${no} nicht möglich</b>`:''}. Gegenüber dem aktuellen Programm würden ${mv} Vorträge verschoben. Dies ist nur eine Vorschau, das Programm selbst ändert sich nicht.</div>`;
+ const free=D2.filter(d=>!as.includes(d));
+ let cur=null,buf=[];const flush=()=>{if(buf.length)h+=`<div class="grp"><h2>${esc(cur)}<small>${buf.length} Vortr${buf.length==1?'ag':'äge'}</small></h2><div class="cards">${buf.join('')}</div></div>`;buf=[]};
+ for(const r of R){const g=lab(r.t);if(g!=cur){flush();cur=g}
+  const c=card({...r.t,datum:r.d,status:r.l,notiz:''}).replace(/<button[^>]*data-edit[^>]*>[^<]*<\/button>/,'').replace('<article class="card','<article class="card'+(r.s<0?' xx':''));
+  buf.push(c.replace('</article>',r.d!=r.t.datum?`<p class="f">bisher ${r.t.datum?short(r.t.datum):'ohne Termin'}</p></article>`:'</article>'))}
+ flush();
+ if(free.length)h+=`<p class="note">Frei bleiben: ${free.map(short).join(', ')}</p>`;
+ return h;
+}
 function renderProg(){
  $('ord').innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${k==mode}">${t}</button>`).join('');
  $('add').hidden=ro||!ready;$('eadd').hidden=ro||!ready;
@@ -385,8 +414,8 @@ function renderProg(){
  if(!S.length){$('prog').innerHTML='<div class="grp"><h2>Noch keine Termine</h2><p>Die Planung ist noch leer. Du kannst den Stand aus der Excel-Datei übernehmen oder mit «Termin hinzufügen» selbst anfangen.</p>'+(ro?'':'<button type="button" class="addbtn seedbox" id="seed">Stand aus der Excel-Datei übernehmen</button>')+'</div>';return}
  if(mode=='zwei')h=[0,1].map(i=>grp(tname('zwei',i),S.filter(t=>(t.teil??2)==i),M.zwei[i]?.d,C2[i],1)).join('')+grp('Begleitprogramm',S.filter(t=>t.teil==2),'',C2[2]);
  else if(mode=='drei')h=`<p class="note" style="margin:-10px 0 20px">Alternative: drei Teile statt zwei.</p>`+[0,1,2].map(i=>grp(tname('drei',i),S.filter(t=>t.teil3==i),M.drei[i]?.d,C3[i],1)).join('')+grp('Reserve und Abschluss',S.filter(t=>!(t.teil3>=0)&&!t.ferien),'Die frei bleibenden Termine dienen als Reserve oder für eine Abschlussdiskussion.','var(--line)')+grp('Begleitprogramm',S.filter(t=>t.teil3==3),'',C3[3]);
- else if(mode=='epoche'){const A=S.filter(t=>t.name&&!t.ferien&&t.gruppe!='Begleitprogramm');h=`<p class="note" style="margin:-10px 0 20px">Geordnet nach der Epoche, um die es im Vortrag geht, von der Prähistorie bis zur Spätantike. Die Epoche lässt sich beim Bearbeiten eines Vortrags ändern.</p>`+EP.map((e,i)=>grp(e,A.filter(t=>epOf(t)==i))).join('')+grp('Epoche noch nicht zugeordnet',A.filter(t=>epOf(t)<0))}
- else if(mode=='fach'){const gs=[...new Set(S.filter(t=>t.name&&!t.ferien).map(t=>t.gruppe||'Ohne Fachgruppe'))];h=gs.map(g=>grp(g,S.filter(t=>t.name&&!t.ferien&&(t.gruppe||'Ohne Fachgruppe')==g))).join('')+grp('Noch offen',S.filter(isOpen))}
+ else if(mode=='epoche'){const A=S.filter(t=>t.name&&!t.ferien&&t.gruppe!='Begleitprogramm').sort((a,b)=>epOf(a)-epOf(b)||byDate(a,b));h=seqPlan(A,t=>{const e=epOf(t);return e>=0?EP[e]:'Epoche noch nicht zugeordnet'},'nach der Epoche, um die es im Vortrag geht (von der Prähistorie bis zur Spätantike)')}
+ else if(mode=='fach'){const A=S.filter(t=>t.name&&!t.ferien&&t.gruppe!='Begleitprogramm');const gs=[...new Set(A.map(t=>t.gruppe||'Ohne Fachgruppe'))];A.sort((a,b)=>gs.indexOf(a.gruppe||'Ohne Fachgruppe')-gs.indexOf(b.gruppe||'Ohne Fachgruppe')||byDate(a,b));h=seqPlan(A,t=>t.gruppe||'Ohne Fachgruppe','nach Fachgruppen')}
  else{const ks=['fix','zugesagt','Passt gut','Möglich','anzufragen','geplant','abgesagt'];const L={fix:'Fix','zugesagt':'Zugesagt','Passt gut':'Termin passt gut','Möglich':'Termin möglich','anzufragen':'Noch anzufragen','geplant':'Geplant','abgesagt':'Abgesagt'};h=ks.map(k=>grp(L[k],S.filter(t=>!t.ferien&&(t.status||(isOpen(t)?'anzufragen':''))==k))).join('')}
  $('prog').innerHTML=legend()+h;
 }
