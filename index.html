@@ -148,7 +148,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 <body>
 <div class="gate" id="gate" hidden><form id="gf">
 <h1>Ringvorlesung FS 2027</h1>
-<p style="margin:0">Bitte den Zugangscode eingeben (derselbe wie für die Kolloquiumsplanung) und deinen Namen angeben.</p>
+<p style="margin:0">Bitte den Zugangscode eingeben und deinen Namen angeben.</p>
 <label class="fd">Zugangscode<input type="text" id="g-code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <label class="fd">Dein Name<input type="text" id="g-me" autocomplete="name"></label>
 <p class="err" id="g-err"></p>
@@ -448,7 +448,7 @@ const SEED=[{"op": "set", "path": "talks/t01", "data": {"datum": "2027-02-24", "
 const FIREBASE_CONFIG={apiKey:"AIzaSyAFL2Mz01jBDTiJwjrsDEqiyrPAQaZ2VuA",authDomain:"kolloquium-fs27.firebaseapp.com",projectId:"kolloquium-fs27",storageBucket:"kolloquium-fs27.firebasestorage.app",messagingSenderId:"1255013128",appId:"1:1255013128:web:7ac9ef69cfaba81e7f0abd"};
 let BOARD='';
 const COL={talks:'candidates',externe:'slots'};
-const CODE_HASH='16a1489ca7d1d9f1776852f41e41c3462ffa7bee5d44143defff47464ebdf45d';
+const CODE_HASH='28ce00c2f67969aad8a8484ceb93939e5b7c377553ecdd6d43da26bc34494c88';
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 async function connect(){
