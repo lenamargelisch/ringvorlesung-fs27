@@ -141,6 +141,8 @@ button.tile:hover{border-color:var(--mute)}
 .slots{display:flex;flex-wrap:wrap;gap:6px}
 .sc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .sc button{min-height:40px;font-size:14px}
+.eslots{border:0;padding:0;margin:0}.eslots legend{padding:0;margin-bottom:4px}
+#e-slots{display:flex;flex-wrap:wrap;gap:6px}#e-slots label{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:14px;cursor:pointer}#e-slots input{width:auto;margin:0}
 .verdict{margin-top:26px;padding:20px 22px;border-radius:14px;background:var(--head);color:#fff}
 .verdict h3{font-size:24px;color:#fff}
 .verdict p{margin:8px 0 0;max-width:70ch}
@@ -251,7 +253,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 </section>
 
 <section id="v-externe" hidden>
-<p style="margin-top:0;max-width:70ch" id="extintro"></p>
+<div class="bar"><p style="margin:0;max-width:70ch" id="extintro"></p><button type="button" class="addbtn" id="eadd" style="margin-left:auto">Person hinzufügen</button></div>
 <div class="ext" id="ext"></div>
 <div class="verdict" id="verdict" hidden></div>
 </section>
@@ -289,9 +291,13 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 <dialog id="dE" aria-labelledby="dEh"><form id="fE" method="dialog">
 <h2 id="dEh">Anfrage bearbeiten</h2>
 <div class="fg">
+<label class="fd">Name<input type="text" id="e-name" required></label>
+<label class="fd">Institution<input type="text" id="e-inst" placeholder="z. B. Alte Geschichte, Universität Basel"></label>
 <label class="fd">Stand<select id="e-antwort"><option value="anzufragen">Noch anzufragen</option><option value="angefragt">Angefragt</option><option value="zugesagt">Zugesagt</option><option value="abgesagt">Abgesagt</option></select></label>
 <label class="fd">Termin<select id="e-termin"></select></label>
 <label class="fd w">Wahrscheinliches Thema<textarea id="e-thema"></textarea></label>
+<label class="fd w">Bezug in der Reihe<textarea id="e-bezug" placeholder="Wozu passt der Beitrag im Programm?"></textarea></label>
+<fieldset class="fd w eslots"><legend>Passende Termine</legend><div id="e-slots"></div></fieldset>
 <label class="fd w">Notiz<textarea id="e-notiz" placeholder="z. B. Mail am … geschickt, wartet auf Antwort"></textarea></label>
 </div>
 <p class="err" id="e-err"></p>
@@ -368,7 +374,7 @@ const legend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2,n=k=='dre
  return `<div class="teilbar">Farben nach Teil (zwei Teile): ${[0,1].map(i=>`<span><i style="--c:${C2[i]}"></i>${esc(tname('zwei',i))}</span>`).join('')}<span><i style="--c:var(--p4)"></i>Begleitprogramm</span><span><i style="--c:var(--open)"></i>Termin offen</span><span><i class="xx"></i>Keine Vorlesung / abgesagt</span></div>`};
 function renderProg(){
  $('ord').innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${k==mode}">${t}</button>`).join('');
- $('add').hidden=ro||!ready;
+ $('add').hidden=ro||!ready;$('eadd').hidden=ro||!ready;
  const S=[...T].sort(byDate);let h='';
  if(!ready){$('prog').innerHTML='';return}
  if(!S.length){$('prog').innerHTML='<div class="grp"><h2>Noch keine Termine</h2><p>Die Planung ist noch leer. Du kannst den Stand aus der Excel-Datei übernehmen oder mit «Termin hinzufügen» selbst anfangen.</p>'+(ro?'':'<button type="button" class="addbtn seedbox" id="seed">Stand aus der Excel-Datei übernehmen</button>')+'</div>';return}
@@ -397,7 +403,7 @@ const HOL={'2027-03-26':'Karfreitag','2027-03-29':'Ostermontag','2027-05-06':'Au
 const pad=x=>String(x).padStart(2,'0');
 const AVL={g:'passt gut',o:'möglich',n:'nicht möglich',f:'fix',a:'Vorschlag für Anfrage'};
 const nrm=x=>(x||'').toLowerCase().replace(/\s+/g,' ').trim();
-const avOf=(name,iso)=>{const u=U.find(r=>nrm(r[0])==nrm(name));if(!u)return '';const i=D.indexOf(short(iso));return i<0?'':(u[3][i]||'')};
+const avOf=(name,iso)=>{const u=U.find(r=>nrm(r[0])==nrm(name));if(!u){const x=E.find(y=>nrm(y.name)==nrm(name));return x&&(x.slots||[]).includes(iso)?'a':''}const i=D.indexOf(short(iso));return i<0?'':(u[3][i]||'')};
 const WEDS=(()=>{const a=[];for(let d=new Date(2027,1,24);d<=new Date(2027,5,2);d.setDate(d.getDate()+7))a.push(`2027-${pad(d.getMonth()+1)}-${pad(d.getDate())}`);return a})();
 let pick=null;
 const hasAv=n=>{const u=U.find(r=>nrm(r[0])==nrm(n));return !!u&&u[3].some(x=>x)};
@@ -406,8 +412,8 @@ function paint(src){const pn=src?srcName(src):'';
  document.querySelectorAll('#months .tile[data-d]').forEach(el=>{el.classList.remove('t-g','t-o','t-a','t-n');const sp=el.querySelector('.td span');sp.textContent=sp.dataset.k;sp.classList.remove('av');
   if(!pn||el.classList.contains('xx'))return;const av=avOf(pn,el.dataset.d);if(!av||av=='n')return;
   el.classList.add('t-'+(av=='f'?'g':av));sp.textContent=AVL[av];sp.classList.add('av')})}
-const srcName=s=>s.t?(T.find(x=>x.id==s.t)?.name||''):(U[s.u]?.[0]||'');
-const srcKey=s=>s.t?'t:'+s.t:'u:'+s.u;
+const srcName=s=>s.t?(T.find(x=>x.id==s.t)?.name||''):s.e?(E.find(x=>x.id==s.e)?.name||''):(U[s.u]?.[0]||'');
+const srcKey=s=>s.t?'t:'+s.t:s.e?'e:'+s.e:'u:'+s.u;
 const srcTitle=s=>s.t?(T.find(x=>x.id==s.t)?.titel||''):'';
 function renderCal(){
  const fer={};for(const t of T)if(t.datum&&t.ferien)fer[t.datum]=t;
@@ -423,15 +429,16 @@ function renderCal(){
  if(ro||!ready){$('pool').innerHTML='';$('pool').className='';$('pickbar').hidden=true;return}
  const named=T.filter(t=>t.name&&!t.ferien);
  const missing=U.map((r,i)=>[r,i]).filter(([r])=>!T.some(t=>nrm(t.name)==nrm(r[0])));
+ const xtra=E.filter(x=>!U.some(r=>nrm(r[0])==nrm(x.name))&&!T.some(t=>nrm(t.name)==nrm(x.name)));
  const chip=(src,name,sub)=>`<button type="button" class="pc${pick&&srcKey(pick)==src?' sel':''}" draggable="true" data-src="${esc(src)}">${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
  const bern=named.filter(t=>t.gruppe!='Begleitprogramm').sort((a,b)=>a.name.localeCompare(b.name,'de')),beg=named.filter(t=>t.gruppe=='Begleitprogramm');
  $('pool').className='pool';
  $('pool').innerHTML='<b>Referierende</b>'+bern.map(t=>chip('t:'+t.id,t.name,t.fach)).join('')+
-  (missing.length?'<b>Noch anzufragen</b>'+missing.map(([r,i])=>chip('u:'+i,r[0],r[1])).join(''):'')+
+  (missing.length||xtra.length?'<b>Noch anzufragen</b>'+missing.map(([r,i])=>chip('u:'+i,r[0],r[1])).join('')+xtra.map(x=>chip('e:'+x.id,x.name,x.inst)).join(''):'')+
   (beg.length?'<b>Begleitprogramm</b>'+beg.map(t=>chip('t:'+t.id,t.name,'')).join(''):'');
  paint(pick);$('pickbar').hidden=!pick;if(pick)$('pickbar').textContent=`${srcName(pick)} gewählt. Jetzt einen Mittwoch antippen. Nochmals auf den Namen tippen bricht ab.`;
 }
-const parseSrc=v=>{if(!v)return null;const[k,id]=[v.slice(0,1),v.slice(2)];return k=='t'?{t:id}:{u:+id}};
+const parseSrc=v=>{if(!v)return null;const[k,id]=[v.slice(0,1),v.slice(2)];return k=='t'?{t:id}:k=='e'?{e:id}:{u:+id}};
 async function saveMP(n){const old=MP;MP=n;renderCal();if(!(await save('meta/manuell',{plan:n}))){MP=old;renderCal()}}
 async function place(src,iso){
  pick=null;
@@ -475,7 +482,7 @@ function renderExt(){
 ${e.termin?`<div><dt>Vorgesehener Termin</dt><dd><b>${fmt(e.termin)}</b></dd></div>`:''}
 ${e.notiz?`<div><dt>Notiz</dt><dd class="nt">${esc(e.notiz)}</dd></div>`:''}
 ${ro?'':`<div><dt>Stand</dt><dd class="sc" role="group" aria-label="Stand ${esc(e.name)}">${Object.entries(ANT).map(([k,t])=>`<button type="button" data-ext="${esc(e.id)}" data-v="${k}" aria-pressed="${st==k}">${t}</button>`).join('')}</dd></div>`}
-</dl>${take}${ro?'':`<button type="button" class="ed" data-eedit="${esc(e.id)}">Termin, Thema, Notiz</button>`}</article>`}).join('');
+</dl>${take}${ro?'':`<button type="button" class="ed" data-eedit="${esc(e.id)}">Bearbeiten</button>`}</article>`}).join('');
  const ab=E.filter(e=>e.antwort=='abgesagt').length,zu=E.filter(e=>e.antwort=='zugesagt').length;
  $('verdict').innerHTML=!ready||!E.length?'':ab>=2
  ?`<h3>Zurück auf drei Teile</h3><p>${ab} von ${E.length} haben abgesagt, Teil II wäre zu schmal. Gliederung: ${[0,1,2].map(i=>esc(tname('drei',i))).join(', ')}. Freie Termine werden Reserve oder Abschlussdiskussion.</p><button type="button" data-go="drei">Programm in drei Teilen ansehen</button>`
@@ -526,7 +533,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if
 // externe dialog + actions
 let editE=null;
 function openE(x){
- editE=x.id;$('dEh').textContent=x.name;
+ x=x||{antwort:'anzufragen',slots:[]};
+ editE=x.id||null;$('dEh').textContent=x.id?x.name:'Person hinzufügen';
+ $('e-name').value=x.name||'';$('e-inst').value=x.inst||'';$('e-bezug').value=x.bezug||'';
+ $('e-slots').innerHTML=WEDS.filter(d=>!T.some(t=>t.datum==d&&t.ferien)).map(d=>`<label><input type="checkbox" value="${d}"${(x.slots||[]).includes(d)?' checked':''}>${short(d)}</label>`).join('');
  $('e-antwort').value=x.antwort||'anzufragen';
  const os=openSlots().map(t=>t.datum);if(x.termin&&!os.includes(x.termin))os.push(x.termin);
  $('e-termin').innerHTML='<option value="">noch keiner</option>'+os.sort().map(d=>`<option value="${esc(d)}">${fmt(d)}</option>`).join('');
@@ -534,11 +544,14 @@ function openE(x){
  $('dE').showModal();
 }
 $('fE').addEventListener('submit',async e=>{
- e.preventDefault();const x=E.find(y=>y.id==editE);if(!x)return;
- const o={...strip(x),antwort:$('e-antwort').value,termin:$('e-termin').value,thema:$('e-thema').value.trim(),notiz:$('e-notiz').value.trim()};
- if(await save('externe/'+x.id,o,$('e-err')))$('dE').close();
+ e.preventDefault();const x=editE?E.find(y=>y.id==editE):null;if(editE&&!x)return;
+ const name=$('e-name').value.trim();if(!name){$('e-err').textContent='Bitte einen Namen angeben.';return}
+ const id=x?x.id:(name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'person')+'-'+Date.now().toString(36);
+ const o={...(x?strip(x):{reihe:Math.max(0,...E.map(y=>y.reihe||0))+1,gruppe:'',best:''}),name,inst:$('e-inst').value.trim(),antwort:$('e-antwort').value,termin:$('e-termin').value,thema:$('e-thema').value.trim(),bezug:$('e-bezug').value.trim(),slots:[...$('e-slots').querySelectorAll('input:checked')].map(i=>i.value),notiz:$('e-notiz').value.trim()};
+ if(await save('externe/'+id,o,$('e-err')))$('dE').close();
 });
 $('e-cancel').addEventListener('click',()=>$('dE').close());
+$('eadd').addEventListener('click',()=>openE(null));
 $('v-externe').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.ext){const x=E.find(y=>y.id==b.dataset.ext);if(x&&x.antwort!=b.dataset.v)await save('externe/'+x.id,{...strip(x),antwort:b.dataset.v})}
