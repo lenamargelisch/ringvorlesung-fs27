@@ -88,10 +88,24 @@ button.tile:hover{border-color:var(--mute)}
 .tile .td span{font-size:11px;color:var(--mute)}
 .tile .sp{border-left:4px solid var(--c);background:var(--bg);border-radius:4px;padding:4px 7px;font-size:13px;line-height:1.3;min-width:0}
 .tile .sp .n{font-weight:600;overflow-wrap:anywhere}
-.tile .sp .t{color:var(--mute);font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .sp .t{color:var(--mute);font-size:12px;overflow-wrap:anywhere;hyphens:auto}
 .tile.op .sp{background:var(--open2)}
 .tile.off{background:transparent;border-style:dashed;color:var(--mute);min-height:0}
 .tile.off>div:last-child{font-size:13px}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:var(--card)}
+.pool>b{width:100%;font-size:13px;font-weight:600;color:var(--mute)}
+.pc{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;background:var(--bg);padding:4px 9px;font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:grab;min-height:0;color:var(--ink)}
+.pc small{display:block;font-size:11px;color:var(--mute)}
+.pc.sel{outline:3px solid var(--deep);outline-offset:1px}
+.tile .sp[draggable=true]{cursor:grab}
+.pickbar{background:var(--head);color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 10px}
+.wk.dragging .tile{transition:background .1s}
+.tile.t-g{background:color-mix(in srgb,var(--good) 22%,var(--card));border-color:var(--good)}
+.tile.t-o{background:color-mix(in srgb,var(--ok) 30%,var(--card));border-color:var(--ok)}
+.tile.t-a{background:color-mix(in srgb,var(--ask) 30%,var(--card));border-color:var(--ask)}
+.tile.t-n{opacity:.45;border-style:dashed}
+.tile.over{outline:3px dashed var(--ink);outline-offset:-3px}
+.tile .td span.av{font-size:12px;font-weight:600;color:var(--ink)}
 .tile .hn{font-size:11.5px;color:var(--mute)}
 .side{margin-top:14px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 22px;padding:0;list-style:none}
 /* timeline */
@@ -175,8 +189,8 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 </div></header>
 
 <nav aria-label="Ansichten"><div class="wrap">
-<a href="#programm">Programm</a>
-<a href="#kalender">Kalender</a>
+<a href="#programm">Programmgenerator</a>
+<a href="#kalender">Kalender (manuell)</a>
 <a href="#verfuegbarkeit">Verfügbarkeit</a>
 <a href="#externe">Externe anfragen</a>
 </div></nav>
@@ -192,7 +206,9 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 </section>
 
 <section id="v-kalender" hidden>
-<p class="note" style="margin:0 0 14px">Alle Mittwoche des Semesters. Ein Klick auf einen Termin öffnet ihn zum Bearbeiten.</p>
+<p class="note" style="margin:0 0 10px" id="calhelp">Alle Mittwoche des Semesters. Ein Klick auf einen Termin öffnet ihn zum Bearbeiten.</p>
+<div id="pool"></div>
+<p class="pickbar" id="pickbar" hidden></p>
 <div class="wk" id="months"></div>
 <ul class="legend" id="callegend"></ul>
 <ul class="side" id="detail"></ul>
@@ -356,22 +372,90 @@ function renderMx(){
 // calendar
 const HOL={'2027-03-26':'Karfreitag','2027-03-29':'Ostermontag','2027-05-06':'Auffahrt','2027-05-17':'Pfingstmontag'};
 const pad=x=>String(x).padStart(2,'0');
+const AVL={g:'passt gut',o:'möglich',n:'nicht möglich',f:'fix',a:'Vorschlag für Anfrage'};
+const nrm=x=>(x||'').toLowerCase().replace(/\s+/g,' ').trim();
+const avOf=(name,iso)=>{const u=U.find(r=>nrm(r[0])==nrm(name));if(!u)return '';const i=D.indexOf(short(iso));return i<0?'':(u[3][i]||'')};
+const WEDS=(()=>{const a=[];for(let d=new Date(2027,1,24);d<=new Date(2027,5,2);d.setDate(d.getDate()+7))a.push(`2027-${pad(d.getMonth()+1)}-${pad(d.getDate())}`);return a})();
+let pick=null;
+function paint(src){const pn=src?srcName(src):'';
+ document.querySelectorAll('#months .tile[data-d]').forEach(el=>{el.classList.remove('t-g','t-o','t-a','t-n');const sp=el.querySelector('.td span');sp.textContent=sp.dataset.k;sp.classList.remove('av');
+  if(!pn||el.classList.contains('xx'))return;const av=avOf(pn,el.dataset.d);if(!av)return;
+  el.classList.add('t-'+(av=='f'?'g':av));sp.textContent=AVL[av];sp.classList.add('av')})}
+const srcName=s=>s.t?(T.find(x=>x.id==s.t)?.name||''):U[s.u][0];
 function renderCal(){
  const byD={};for(const t of T)if(t.datum)(byD[t.datum]=byD[t.datum]||[]).push(t);
- const ds=new Set(Object.keys(byD));for(let d=new Date(2027,1,24);d<=new Date(2027,5,2);d.setDate(d.getDate()+7))ds.add(`2027-${pad(d.getMonth()+1)}-${pad(d.getDate())}`);
+ const ds=new Set([...WEDS,...Object.keys(byD)]);
  const near=iso=>{const b=new Date(iso);return Object.entries(HOL).filter(([h])=>Math.abs(new Date(h)-b)<=2*864e5).map(([h,n])=>n+' '+short(h))};
  const kw=iso=>{const d=new Date(iso);d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));const y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil(((d-y)/864e5+1)/7)};
+ const pn=pick?srcName(pick):'';
  $('months').innerHTML=[...ds].sort().map((iso,i)=>{
-  const a=byD[iso]||[],hn=near(iso),top=`<div class="td"><b>${short(iso)}</b><span>${i+1}. Woche · KW ${kw(iso)}</span></div>`+(hn.length?`<div class="hn">${esc(hn.join(', '))}</div>`:'');
-  if(!a.length)return `<div class="tile off">${top}<div>kein Eintrag</div></div>`;
-  if(a.every(t=>t.ferien))return `<div class="tile off xx">${top}<div>${esc(a[0].name||'Ferien')}</div></div>`;
+  const a=byD[iso]||[],hn=near(iso),fe=a.length&&a.every(t=>t.ferien);
+  const top=`<div class="td"><b>${short(iso)}</b><span data-k="${i+1}. Woche · KW ${kw(iso)}">${i+1}. Woche · KW ${kw(iso)}</span></div>`+(hn.length?`<div class="hn">${esc(hn.join(', '))}</div>`:'');
+  const tc='';
+  if(!a.length)return `<div class="tile off${tc}" data-d="${iso}">${top}<div>kein Eintrag</div></div>`;
+  if(fe)return `<div class="tile off xx" data-d="${iso}">${top}<div>${esc(a[0].name||'Ferien')}</div></div>`;
   const t=a[0],o=isOpen(t);
-  const body=a.filter(x=>!x.ferien).map(x=>`<div class="sp${x.status=='abgesagt'?' xx':''}" style="--c:${isOpen(x)?'var(--open)':colOf(x)}"><div class="n">${esc(isOpen(x)?'Offen':x.name)}</div>${x.titel?`<div class="t">${esc(x.titel)}</div>`:''}</div>`).join('');
-  return ro?`<div class="tile${o?' op':''}">${top}${body}</div>`:`<button type="button" class="tile${o?' op':''}" data-edit="${esc(t.id)}" aria-label="${esc(fmt(iso)+': '+(o?'offen':t.name)+', bearbeiten')}">${top}${body}</button>`}).join('');
+  const body=a.filter(x=>!x.ferien).map(x=>`<div class="sp${x.status=='abgesagt'?' xx':''}"${!ro&&!isOpen(x)?` draggable="true" data-src="t:${esc(x.id)}"`:''} style="--c:${isOpen(x)?'var(--open)':colOf(x)}"><div class="n">${esc(isOpen(x)?'Offen':x.name)}</div>${x.titel?`<div class="t">${esc(x.titel)}</div>`:''}</div>`).join('');
+  return ro?`<div class="tile${o?' op':''}">${top}${body}</div>`:`<button type="button" class="tile${o?' op':''}${tc}" data-d="${iso}" data-edit="${esc(t.id)}" aria-label="${esc(fmt(iso)+': '+(o?'offen':t.name)+', bearbeiten')}">${top}${body}</button>`}).join('');
  const nod=T.filter(t=>!t.datum);
- $('detail').innerHTML=nod.map(t=>`<li><b>Ohne Datum:</b> ${esc(t.name||'offen')}${t.fach?', '+esc(t.fach):''}${ro?'':` <button type="button" class="ed" data-edit="${esc(t.id)}" style="min-height:0;padding:0 8px;font-size:13px">Bearbeiten</button>`}</li>`).join('')+`<li>Feiertage: ${Object.entries(HOL).map(([d,t])=>`${t} ${short(d)}`).join(', ')}</li>`;
+ $('detail').innerHTML=(ro?nod.map(t=>`<li><b>Ohne Datum:</b> ${esc(t.name||'offen')}</li>`).join(''):'')+`<li>Feiertage: ${Object.entries(HOL).map(([d,t])=>`${t} ${short(d)}`).join(', ')}</li>`;
+ // pool
+ if(ro||!ready){$('pool').innerHTML='';$('pool').className='';$('pickbar').hidden=true;return}
+ const named=T.filter(t=>t.name&&!t.ferien).sort(byDate);
+ const missing=U.map((r,i)=>[r,i]).filter(([r])=>!T.some(t=>nrm(t.name)==nrm(r[0])));
+ const chip=(src,name,sub,c)=>`<button type="button" class="pc${pick&&(pick.t?'t:'+pick.t:'u:'+pick.u)==src?' sel':''}" draggable="true" data-src="${esc(src)}" style="--c:${c}">${esc(name)}<small>${esc(sub)}</small></button>`;
+ $('pool').className='pool';
+ $('pool').innerHTML='<b>Namen auf einen Mittwoch ziehen (oder antippen und dann den Mittwoch antippen). Beim Ziehen färben sich die Mittwoche nach der Umfrage: grün passt gut, gelb möglich, blau Vorschlag für Anfrage, blass nicht möglich.</b>'+
+  named.map(t=>chip('t:'+t.id,t.name,t.datum?short(t.datum):'ohne Termin',colOf(t))).join('')+
+  missing.map(([r,i])=>chip('u:'+i,r[0],'noch ohne Termin','var(--open)')).join('');
+ paint(pick);$('pickbar').hidden=!pick;if(pick)$('pickbar').textContent=`${pn} gewählt. Jetzt einen Mittwoch antippen. Nochmals auf den Namen tippen bricht ab.`;
+}
+const parseSrc=v=>{if(!v)return null;const[k,id]=[v.slice(0,1),v.slice(2)];return k=='t'?{t:id}:{u:+id}};
+const statusFor=av=>av=='g'||av=='f'?'Passt gut':av=='o'?'Möglich':av=='a'?'anzufragen':'';
+let calMsg='';
+async function place(src,iso){
+ pick=null;
+ const name=srcName(src),av=avOf(name,iso);
+ const here=T.filter(t=>t.datum==iso);
+ if(here.some(t=>t.ferien)){alert('An diesem Mittwoch ist keine Vorlesung.');renderCal();return}
+ if(av=='n'&&!confirm(`${name} hat für den ${short(iso)} «nicht möglich» angegeben. Trotzdem eintragen?`)){renderCal();return}
+ const tgt=here.find(t=>!t.ferien);
+ const pure=t=>{const o={...t};delete o.id;delete o.geaendert;delete o.geaendertVon;return o};
+ const ops=[];
+ if(src.t){
+  const t=T.find(x=>x.id==src.t);if(!t||t.datum==iso){renderCal();return}
+  const old=t.datum||'',st=statusFor(av),keep=['fix','zugesagt','abgesagt','geplant'].includes(t.status);
+  const nt={...pure(t),datum:iso,status:keep||!st?t.status:st};
+  if(tgt){
+   nt.teil=tgt.teil;nt.teil3=tgt.teil3;
+   const ot={...pure(tgt),datum:old,teil:t.teil,teil3:t.teil3};
+   if(!isOpen(tgt)&&old){const a2=avOf(tgt.name,old),s2=statusFor(a2);if(s2&&!['fix','zugesagt','abgesagt','geplant'].includes(tgt.status))ot.status=s2}
+   if(isOpen(tgt)&&!old)ops.push(['del',tgt.id]);else ops.push(['set',tgt.id,ot]);
+  }
+  ops.push(['set',t.id,nt]);
+ }else{
+  const r=U[src.u];
+  const base={name:r[0],fach:r[1],gruppe:'',status:statusFor(av)||'anzufragen',ferien:false,notiz:''};
+  if(tgt&&!isOpen(tgt)){alert(`Der ${short(iso)} ist schon mit ${tgt.name} belegt. Zuerst diesen Vortrag wegziehen.`);renderCal();return}
+  if(tgt)ops.push(['set',tgt.id,{...pure(tgt),...base,titel:tgt.titel&&!/^(Alternativtermin|Frei geworden|Tag vor)/.test(tgt.titel)?tgt.titel:''}]);
+  else ops.push(['set','t'+Date.now().toString(36),{...base,datum:iso,titel:'',zusatz:'',teil:iso>='2027-04-21'?1:0,teil3:-1}]);
+ }
+ for(const o of ops){if(o[0]=='del'){try{await db.doc('talks/'+o[1]).delete()}catch(e){setState('Löschen hat nicht geklappt.')}}else await save('talks/'+o[1],o[2])}
+ renderCal();
 }
 const calLegend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2;$('callegend').innerHTML=[...[0,1,2].slice(0,k=='drei'?3:2).map(i=>[C[i],tname(k,i)]),['var(--open)','Termin offen'],['x','Keine Vorlesung / abgesagt']].map(([c,t])=>`<li><i ${c=='x'?'class="xx"':`style="background:${c}"`}></i>${esc(t)}</li>`).join('')};
+(()=>{
+ const wk=$('months'),pool=$('pool');
+ let drag=null;
+ const start=e=>{const el=e.target.closest('[data-src]');if(!el||ro)return;drag=parseSrc(el.dataset.src);e.dataTransfer.setData('text/plain',el.dataset.src);e.dataTransfer.effectAllowed='move';paint(drag);wk.classList.add('dragging')};
+ const end=()=>{wk.classList.remove('dragging');wk.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));if(drag){drag=null;paint(pick)}};
+ pool.addEventListener('dragstart',start);wk.addEventListener('dragstart',start);
+ pool.addEventListener('dragend',end);wk.addEventListener('dragend',end);
+ wk.addEventListener('dragover',e=>{const t=e.target.closest('.tile[data-d]');if(!t||!drag)return;e.preventDefault();wk.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));t.classList.add('over')});
+ wk.addEventListener('drop',e=>{const t=e.target.closest('.tile[data-d]');if(!t)return;e.preventDefault();const s=drag||parseSrc(e.dataTransfer.getData('text/plain'));drag=null;wk.classList.remove('dragging');if(s)place(s,t.dataset.d)});
+ pool.addEventListener('click',e=>{const el=e.target.closest('[data-src]');if(!el)return;const s=parseSrc(el.dataset.src);pick=pick&&JSON.stringify(pick)==JSON.stringify(s)?null:s;renderCal()});
+ wk.addEventListener('click',e=>{if(!pick)return;const t=e.target.closest('.tile[data-d]');e.stopPropagation();e.preventDefault();if(t)place(pick,t.dataset.d)},true);
+})();
 
 // externe
 const openSlots=()=>T.filter(t=>isOpen(t)&&t.datum).sort(byDate);
