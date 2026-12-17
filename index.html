@@ -396,7 +396,7 @@ function seqPlan(A,lab,how){
  const FL={3:'Passt gut',1:'Möglich',0:'keine Angabe','-100':'Nicht möglich'};
  const R=A.map((t,i)=>{const s0=sc(t,as[i]),a=avOf(t.name,as[i]);return {t,d:as[i],s:s0,l:a=='f'?'fix':a=='a'?'anzufragen':FL[s0]}});
  const gut=R.filter(r=>r.s==3).length,mog=R.filter(r=>r.s==1).length,no=R.filter(r=>r.s<0).length,mv=R.filter(r=>r.d!=r.t.datum).length;
- let h=`<div class="state" style="margin:-6px 0 20px">So sähe das Programm aus, wenn die Vorträge ${esc(how)} aufeinander folgen. Die Seite verteilt sie in dieser Reihenfolge auf die Mittwoche, so dass die Umfrage möglichst gut passt. <b>${gut} von ${n}</b> auf einem Wunschtermin, ${mog} «möglich»${no?`, <b style="color:var(--deep)">${no} nicht möglich</b>`:''}. Gegenüber dem aktuellen Programm würden ${mv} Vorträge verschoben. Dies ist nur eine Vorschau, das Programm selbst ändert sich nicht.</div>`;
+ let h='';
  const free=D2.filter(d=>!as.includes(d));
  let cur=null,buf=[];const flush=()=>{if(buf.length)h+=`<div class="grp"><h2>${esc(cur)}<small>${buf.length} Vortr${buf.length==1?'ag':'äge'}</small></h2><div class="cards">${buf.join('')}</div></div>`;buf=[]};
  for(const r of R){const g=lab(r.t);if(g!=cur){flush();cur=g}
