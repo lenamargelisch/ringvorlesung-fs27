@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringvorlesung FS 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1716);--ink:light-dark(#10201f,#e8efec);--mute:light-dark(#566765,#9fb1ad);
+--deep:#0f3b3a;--deep2:light-dark(#e3eeeb,#132a28);--line:light-dark(#d5e0dd,#26403d);
+--acc:#e0a100;--acc2:light-dark(#fff3d1,#3a2f0c);
+--t1:light-dark(#2f7d74,#5fbfb2);--t2:light-dark(#b5652b,#e59a63);--t3:light-dark(#5b5fb0,#9a9ef0);
+--good:light-dark(#2f8f5b,#47b97a);--ok:light-dark(#e7c34a,#b99a2c);--no:light-dark(#e9ecec,#1d2a29);--ask:light-dark(#9db4f0,#4d64a6);--fix:light-dark(#10201f,#e8efec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--deep);color:#eaf4f1}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{margin:.6em 0 0;max-width:60ch;color:#b9d3cd}
+.facts{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:22px}
+.facts b{display:block;font:600 34px/1 Fraunces,Georgia,serif;color:#fff}
+.facts b.a{color:var(--acc)}
+.facts span{font-size:14px;color:#b9d3cd}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px)}
+nav a{flex:none;padding:14px 14px 12px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
+nav a[aria-current]{color:var(--ink);border-color:var(--acc)}
+nav a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 22px}
+.bar label{font-weight:500;margin-right:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+:root[data-theme=dark] button[aria-pressed=true]{background:#5fbfb2;color:#0c1716}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button[aria-pressed=true]{background:#5fbfb2;color:#0c1716}}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.grp{margin-bottom:34px}
+.grp h2{font-size:clamp(24px,3vw,32px);display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.grp h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.grp>p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:6px;border-left:6px solid var(--c,var(--line))}
+.card.open{border-style:dashed;border-left-style:solid;background:var(--acc2)}
+.card.free{opacity:.7}
+.card .d{font-weight:600;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h3{font-size:20px}
+.card .t{margin:0}
+.card .f{font-size:14px;color:var(--mute)}
+.chip{display:inline-block;font-size:13px;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--deep2);white-space:nowrap}
+.chip.anzufragen{background:var(--acc);color:#1c1500}
+.chip.fix{background:var(--fix);color:var(--bg)}
+.chip.gut{background:var(--good);color:#fff}
+.chip.mögl{background:var(--ok);color:#1c1500}
+/* matrix */
+.scroll{overflow-x:auto}
+table.m{border-collapse:separate;border-spacing:3px;font-size:14px}
+.m th{font-weight:500;text-align:left;white-space:nowrap;padding:4px 6px;color:var(--mute)}
+.m thead th{writing-mode:vertical-rl;transform:rotate(180deg);height:92px;vertical-align:bottom;padding:4px 0}
+.m tbody th{position:sticky;left:0;background:var(--bg);color:var(--ink);z-index:1;padding-right:12px}
+.m tbody th small{display:block;color:var(--mute);font-weight:400}
+.m td{width:38px;min-width:38px;height:38px;border-radius:7px;text-align:center;font-size:13px;font-weight:600;position:relative}
+.m td.g{background:var(--good)}.m td.o{background:var(--ok)}.m td.n{background:var(--no)}.m td.a{background:var(--ask)}.m td.f{background:var(--fix)}.m td.x{background:repeating-linear-gradient(45deg,var(--no) 0 4px,transparent 4px 8px)}
+.m td.pl{outline:3px solid var(--acc);outline-offset:-1px}
+.m td.pl::after{content:"●";color:var(--ink);font-size:11px}
+.m td.g.pl::after,.m td.f.pl::after{color:#fff}
+.m tfoot th,.m tfoot td{font-size:13px;color:var(--mute);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;font-size:14px;padding:0;list-style:none}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px}
+/* calendar */
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px}
+.mo h3{font-size:22px;margin-bottom:8px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;font-size:13px}
+.days b{font-weight:500;color:var(--mute);text-align:center;padding-bottom:2px}
+.days span,.days button{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;padding:0;min-height:0;border:0;font-size:14px}
+.days .we{color:var(--mute)}
+.days .hol{background:var(--no);color:var(--mute)}
+.days button{background:var(--c);color:#fff;font-weight:600}
+.days button.op{background:var(--acc);color:#1c1500}
+.days button.sel{outline:3px solid var(--ink);outline-offset:1px}
+.calgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.calgrid{grid-template-columns:minmax(0,1fr)}}
+.detail{position:sticky;top:64px}
+.detail .card{border-left-width:6px}
+.side{margin-top:18px;font-size:14px;color:var(--mute)}
+.side li{margin:4px 0}
+/* timeline */
+.tl{display:flex;gap:3px;margin:0 0 26px;align-items:stretch}
+.tl div{flex:1;height:44px;border-radius:6px;background:var(--c);position:relative}
+.tl div.op{background:var(--acc)}
+.tl div.fr{background:var(--no)}
+.tlk{display:flex;gap:3px;font-size:12px;color:var(--mute);margin:-20px 0 26px}
+.tlk span{flex:1;text-align:center;overflow:hidden}
+@media(max-width:600px){.tlk span:nth-child(even){visibility:hidden}}
+/* externe */
+.ext{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.ext .card{border-left-color:var(--acc);gap:10px}
+.ext h3{font-size:24px}
+.ext dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.ext dt{font-size:13px;color:var(--mute);font-weight:500}
+.ext dd{margin:0}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.sc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.sc button{min-height:40px;font-size:14px}
+.verdict{margin-top:26px;padding:20px 22px;border-radius:14px;background:var(--deep);color:#eaf4f1}
+.verdict h3{font-size:24px;color:#fff}
+.verdict p{margin:8px 0 0;max-width:70ch}
+.verdict button{margin-top:12px;background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+@media(max-width:600px){table{font-size:13px}}
+.state{padding:14px 18px;border-radius:12px;background:var(--acc2);margin:0 0 20px}
+.state:empty{display:none}
+.card .ed{align-self:flex-start;margin-top:auto;min-height:36px;font-size:14px;padding:0 12px}
+.card .nt{font-size:14px;background:var(--deep2);border-radius:8px;padding:6px 10px;margin:0;white-space:pre-wrap}
+.addbtn{background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h2{font-size:26px}
+.fg{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}}
+.fd{display:grid;gap:4px;font-size:14px;font-weight:500}
+.fd.w{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
+.acts .pri{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+.acts .del{margin-right:auto;color:#b42318}
+.err{color:#b42318;font-size:14px;margin:0}
+.err:empty{display:none}
+.take{background:var(--acc);border-color:var(--acc);color:#1c1500;font-weight:600}
+.gate{position:fixed;inset:0;z-index:20;background:var(--deep);color:#eaf4f1;display:grid;place-items:center;padding:16px}
+.gate[hidden]{display:none}
+.gate form{background:var(--bg);color:var(--ink);border-radius:18px;padding:26px;width:min(420px,100%);display:grid;gap:14px}
+.gate h1{font-size:32px}
+.gate .pri{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+.seedbox{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden><form id="gf">
+<h1>Ringvorlesung FS 2027</h1>
+<p style="margin:0">Bitte den Zugangscode eingeben (derselbe wie für die Kolloquiumsplanung) und deinen Namen angeben.</p>
+<label class="fd">Zugangscode<input type="text" id="g-code" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label class="fd">Dein Name<input type="text" id="g-me" autocomplete="name"></label>
+<p class="err" id="g-err"></p>
+<button type="submit" class="pri">Weiter</button>
+</form></div>
+<header class="band"><div class="wrap">
+<h1>Ringvorlesung FS 2027</h1>
+<p>Gemeinsame Planung: wer wann spricht, wie sich das Programm gliedert und wen wir noch anfragen müssen. Änderungen sehen alle sofort.</p>
+<div class="facts" id="facts"></div>
+</div></header>
+
+<nav aria-label="Ansichten"><div class="wrap">
+<a href="#programm">Programm</a>
+<a href="#kalender">Kalender</a>
+<a href="#verfuegbarkeit">Verfügbarkeit</a>
+<a href="#externe">Externe anfragen</a>
+</div></nav>
+
+<main class="band"><div class="wrap">
+<p class="state" id="state" role="status">Daten werden geladen …</p>
+
+<section id="v-programm">
+<div class="tl" id="tl" aria-hidden="true"></div>
+<div class="tlk" id="tlk" aria-hidden="true"></div>
+<div class="bar"><label id="ordl">Ordnen nach</label><div class="seg" role="group" aria-labelledby="ordl" id="ord"></div><button type="button" class="addbtn" id="add" style="margin-left:auto">Termin hinzufügen</button></div>
+<div id="prog"></div>
+</section>
+
+<section id="v-kalender" hidden>
+<div class="calgrid">
+<div><div class="months" id="months"></div>
+<ul class="legend" id="callegend"></ul></div>
+<div class="detail" id="detail"></div>
+</div>
+</section>
+
+<section id="v-verfuegbarkeit" hidden>
+<p style="margin-top:0;max-width:70ch">Antworten aus der Umfrage, je Person und Mittwoch. Der Punkt markiert den Termin, auf den wir sie gesetzt haben. Diese Tabelle ist der Stand der Umfrage und lässt sich nicht bearbeiten.</p>
+<div class="scroll"><table class="m" id="mx"></table></div>
+<ul class="legend">
+<li><i style="background:var(--good)"></i>Passt gut</li>
+<li><i style="background:var(--ok)"></i>Möglich</li>
+<li><i style="background:var(--no);border:1px solid var(--line)"></i>Nicht möglich</li>
+<li><i style="background:var(--fix)"></i>Fix (nur ein Termin)</li>
+<li><i style="background:var(--ask)"></i>Anzufragen</li>
+</ul>
+<p class="note">In der Excel-Tabelle stehen die Anzufragenden noch beim 28.04. statt beim 24.03. Seit Leonard Kiener am 28.04. spricht, ist der 24.03. frei. Hier gilt die Liste aus dem Blatt «Programm».</p>
+</section>
+
+<section id="v-externe" hidden>
+<p style="margin-top:0;max-width:70ch" id="extintro"></p>
+<div class="ext" id="ext"></div>
+<div class="verdict" id="verdict"></div>
+</section>
+
+</div></main>
+<footer class="band"><div class="wrap">Grundlage: Excel-Datei «Ringvorlesung_FS2027_Terminplanung». Alle Vorlesungen mittwochs. Feiertage: Karfreitag 26.03., Ostermontag 29.03., Auffahrt 06.05., Pfingstmontag 17.05.2027.</div></footer>
+
+<dialog id="dT" aria-labelledby="dTh"><form id="fT" method="dialog">
+<h2 id="dTh">Termin bearbeiten</h2>
+<div class="fg">
+<label class="fd">Datum<input type="date" id="t-datum" min="2027-01-01" max="2027-12-31"></label>
+<label class="fd">Status<select id="t-status"><option>Passt gut</option><option>Möglich</option><option>fix</option><option>zugesagt</option><option>anzufragen</option><option>geplant</option><option>abgesagt</option></select></label>
+<label class="fd w">Referent/in<input id="t-name" autocomplete="off" placeholder="leer lassen = Termin offen"></label>
+<label class="fd">Fach, Institut<input id="t-fach" autocomplete="off"></label>
+<label class="fd">Fachgruppe<input id="t-gruppe" list="gruppen" autocomplete="off"></label>
+<label class="fd w">Vortragstitel<textarea id="t-titel"></textarea></label>
+<label class="fd w">Zusatz<input id="t-zusatz" autocomplete="off" placeholder="z. B. Eröffnung, Titel folgt"></label>
+<label class="fd">Teil (zwei Teile)<select id="t-teil"><option value="0">Teil I</option><option value="1">Teil II</option><option value="2">Begleitprogramm</option></select></label>
+<label class="fd">Teil (drei Teile)<select id="t-teil3"><option value="-1">Reserve / offen</option><option value="0">I · deuten und ordnen</option><option value="1">II · lesen und aneignen</option><option value="2">III · Risiko und Ressource</option><option value="3">Begleitprogramm</option></select></label>
+<label class="fd w" style="flex-direction:row;display:flex;gap:10px;align-items:center"><input type="checkbox" id="t-ferien" style="width:22px;min-height:22px"> Keine Vorlesung (Ferien)</label>
+<label class="fd w">Notiz<textarea id="t-notiz"></textarea></label>
+</div>
+<p class="err" id="t-err"></p>
+<div class="acts"><button type="button" class="del" id="t-del">Löschen</button><button type="button" id="t-cancel">Abbrechen</button><button type="submit" class="pri">Speichern</button></div>
+</form></dialog>
+<datalist id="gruppen"></datalist>
+
+<dialog id="dE" aria-labelledby="dEh"><form id="fE" method="dialog">
+<h2 id="dEh">Anfrage bearbeiten</h2>
+<div class="fg">
+<label class="fd">Stand<select id="e-antwort"><option value="anzufragen">Noch anzufragen</option><option value="angefragt">Angefragt</option><option value="zugesagt">Zugesagt</option><option value="abgesagt">Abgesagt</option></select></label>
+<label class="fd">Termin<select id="e-termin"></select></label>
+<label class="fd w">Wahrscheinliches Thema<textarea id="e-thema"></textarea></label>
+<label class="fd w">Notiz<textarea id="e-notiz" placeholder="z. B. Mail am … geschickt, wartet auf Antwort"></textarea></label>
+</div>
+<p class="err" id="e-err"></p>
+<div class="acts"><button type="button" id="e-cancel">Abbrechen</button><button type="submit" class="pri">Speichern</button></div>
+</form></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=['Teil I · Deutungen und Ordnungen','Teil II · Lebensräume und Risiken','Begleitprogramm'];
+const P3=['I · Umwelt deuten und ordnen','II · Umwelt lesen und aneignen','III · Umwelt als Risiko und Ressource','Begleitprogramm'];
+const teilC=['var(--t1)','var(--t2)','var(--t3)','var(--t3)'];
+const ANT={anzufragen:'Noch anzufragen',angefragt:'Angefragt',zugesagt:'Zugesagt',abgesagt:'Abgesagt'};
+
+// Umfrage (fester Stand, nicht bearbeitbar)
+const D=['24.02.','03.03.','10.03.','17.03.','24.03.','07.04.','14.04.','21.04.','28.04.','05.05.','12.05.','19.05.','26.05.','02.06.'];
+const U=[
+['Silvia Schroer','Altes Testament','24.02.',['g','o','','o','n','n','n','n','n','n','n','g','n','g']],
+['René Bloch','Judaistik','03.03.',['o','o','','o','o','o','n','n','n','n','g','g','g','n']],
+['Athina Dimopoulou','Griechisches Recht','10.03.',['','','f','','','','','','','','','','','']],
+['Leonard Kiener','Alte Geschichte','28.04.',['g','n','','o','g','g','g','n','g','g','n','g','g','g']],
+['Raphael Schwitter','Klass. Philologie','07.04.',['n','n','','n','o','g','g','g','n','n','n','n','n','n']],
+['Richard King','Philosophie','14.04.',['n','n','','n','n','g','g','g','g','n','n','n','n','n']],
+['Caroline Heitz / Nick Triozzi','Prähist. Archäologie','21.04.',['n','n','','n','o','o','g','g','g','n','o','n','n','n']],
+['Elena Mango','Archäologie Mittelmeer','12.05.',['n','n','','n','n','n','n','n','o','n','g','g','g','g']],
+['Christian Rohr','Klimageschichte','26.05.',['o','g','','g','g','n','n','g','g','o','g','n','g','o']],
+['Oeschger-Zentrum (N.N.)','Klimaforschung','offen',['','','','a','a','','','','','a','','a','','a']],
+['Sabine Hübner','Alte Geschichte, Basel','offen',['','','','a','a','','','','','a','','a','','a']],
+['Philipp von Rummel','Prähist. Archäologie, Berlin','offen',['','','','a','a','','','','','a','','a','','a']]
+];
+
+let T=[],E=[],ready=false,ro=false,db=null,me='';
+const fmt=iso=>{if(!iso)return 'Datum offen';const[y,m,d]=iso.split('-');return `Mi ${d}.${m}.`.replace('Mi',['So','Mo','Di','Mi','Do','Fr','Sa'][new Date(+y,+m-1,+d).getDay()])};
+const short=iso=>iso?`${iso.slice(8)}.${iso.slice(5,7)}.`:'';
+const isOpen=t=>!t.name&&!t.ferien;
+const chip=s=>{const c={'anzufragen':'anzufragen','fix':'fix','Passt gut':'gut','zugesagt':'gut','Möglich':'mögl'}[s]||'';return s?`<span class="chip ${c}">${esc(s)}</span>`:''};
+const byDate=(a,b)=>(a.datum||'9')<(b.datum||'9')?-1:(a.datum||'9')>(b.datum||'9')?1:0;
+const setState=t=>{$('state').textContent=t||''};
+
+// facts
+function renderFacts(){
+ const d=T.filter(t=>t.datum&&!t.ferien),k=d.filter(t=>t.name),o=d.filter(isOpen),a=E.filter(e=>e.antwort=='anzufragen'||e.antwort=='angefragt');
+ $('facts').innerHTML=[[d.length,'Termine'],[k.length,'Vorträge besetzt'],[o.length,'Termine noch offen','a'],[a.length,'Anfragen ausstehend','a']].map(([n,t,c])=>`<div><b class="${c||''}">${n}</b><span>${t}</span></div>`).join('');
+ const s=T.filter(t=>t.datum).sort(byDate);
+ $('tl').innerHTML=s.map(t=>`<div class="${isOpen(t)?'op':t.ferien?'fr':''}" style="--c:${teilC[t.teil]||teilC[2]}" title="${esc(fmt(t.datum)+' '+(t.name||(t.ferien?'Ferien':'offen')))}"></div>`).join('');
+ $('tlk').innerHTML=s.map(t=>`<span>${short(t.datum)}</span>`).join('');
+ $('gruppen').innerHTML=[...new Set(T.map(t=>t.gruppe).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('');
+}
+
+// programm
+const MODES=[['zwei','Zwei Teile (aktuell)'],['drei','Drei Teile (Rückfall)'],['chrono','Chronologisch'],['fach','Nach Fach'],['status','Nach Status']];
+let mode='zwei';
+try{mode=localStorage.getItem('rv-mode')||mode}catch(e){}
+const edBtn=t=>ro?'':`<button type="button" class="ed" data-edit="${esc(t.id)}">Bearbeiten</button>`;
+const card=t=>{
+ const nt=t.notiz?`<p class="nt">${esc(t.notiz)}</p>`:'';
+ if(isOpen(t))return `<article class="card open"><div class="d"><span>${fmt(t.datum)}</span>${chip(t.status||'anzufragen')}</div><h3>Offen</h3>${t.titel?`<p class="f">${esc(t.titel)}</p>`:''}${nt}${edBtn(t)}</article>`;
+ if(t.ferien)return `<article class="card free"><div class="d"><span>${fmt(t.datum)}</span></div><h3>${esc(t.name||'Ferien')}</h3><p class="f">${esc(t.titel||'Keine Vorlesung')}</p>${edBtn(t)}</article>`;
+ return `<article class="card" style="--c:${teilC[t.teil]||teilC[2]}"><div class="d"><span>${fmt(t.datum)}</span>${chip(t.status)}</div><h3>${esc(t.name)}</h3><p class="t">${esc(t.titel)}${t.zusatz?` <span class="f">(${esc(t.zusatz)})</span>`:''}</p><p class="f">${esc(t.fach)}</p>${nt}${edBtn(t)}</article>`};
+const cnt=a=>{const k=a.filter(t=>t.name&&!t.ferien).length,o=a.filter(isOpen).length;return `${k} Vortr${k==1?'ag':'äge'}${o?` · ${o} offen`:''}`};
+const grp=(h,a,desc)=>a.length?`<div class="grp"><h2>${esc(h)}<small>${esc(cnt(a))}</small></h2>${desc?`<p>${esc(desc)}</p>`:''}<div class="cards">${a.map(card).join('')}</div></div>`:'';
+function renderProg(){
+ $('ord').innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${k==mode}">${t}</button>`).join('');
+ $('add').hidden=ro||!ready;
+ const S=[...T].sort(byDate);let h='';
+ if(!ready){$('prog').innerHTML='';return}
+ if(!S.length){$('prog').innerHTML='<div class="grp"><h2>Noch keine Termine</h2><p>Die Planung ist noch leer. Du kannst den Stand aus der Excel-Datei übernehmen oder mit «Termin hinzufügen» selbst anfangen.</p>'+(ro?'':'<button type="button" class="addbtn seedbox" id="seed">Stand aus der Excel-Datei übernehmen</button>')+'</div>';return}
+ if(mode=='zwei')h=[0,1,2].map(i=>grp(P[i],S.filter(t=>(t.teil??2)==i))).join('');
+ else if(mode=='drei')h=[0,1,2].map(i=>grp('Teil '+P3[i],S.filter(t=>t.teil3==i))).join('')+grp('Reserve und Abschluss',S.filter(t=>!(t.teil3>=0)&&!t.ferien),'Gilt, wenn mindestens zwei der drei Angefragten absagen: Die frei bleibenden Termine dienen als Reserve oder für eine Abschlussdiskussion.')+grp('Begleitprogramm',S.filter(t=>t.teil3==3));
+ else if(mode=='chrono')h=grp('Alle Termine',S);
+ else if(mode=='fach'){const gs=[...new Set(S.filter(t=>t.name&&!t.ferien).map(t=>t.gruppe||'Ohne Fachgruppe'))];h=gs.map(g=>grp(g,S.filter(t=>t.name&&!t.ferien&&(t.gruppe||'Ohne Fachgruppe')==g))).join('')+grp('Noch offen',S.filter(isOpen))}
+ else{const ks=['fix','zugesagt','Passt gut','Möglich','anzufragen','geplant','abgesagt'];const L={fix:'Fix','zugesagt':'Zugesagt','Passt gut':'Termin passt gut','Möglich':'Termin möglich','anzufragen':'Noch anzufragen','geplant':'Geplant','abgesagt':'Abgesagt'};h=ks.map(k=>grp(L[k],S.filter(t=>!t.ferien&&(t.status||(isOpen(t)?'anzufragen':''))==k))).join('')}
+ $('prog').innerHTML=h;
+}
+$('ord').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('rv-mode',mode)}catch(_){}renderProg()});
+
+// matrix
+function renderMx(){
+ const lab={g:'Passt gut',o:'Möglich',n:'Nicht möglich',f:'fix',a:'anzufragen','':'keine Angabe'};
+ let h='<thead><tr><th></th>'+D.map(d=>`<th scope="col">Mi ${d}</th>`).join('')+'</tr></thead><tbody>';
+ for(const[name,fach,pl,r] of U){
+  h+=`<tr><th scope="row">${esc(name)}<small>${esc(fach)} · ${pl=='offen'?'Termin offen':'geplant '+esc(pl)}</small></th>`+D.map((d,i)=>{const v=r[i]||'';const p=d==pl;return `<td class="${v||'x'}${p?' pl':''}" title="${esc(name)}, Mi ${d}: ${lab[v]}${p?' (geplant)':''}"></td>`}).join('')+'</tr>';
+ }
+ h+='</tbody><tfoot><tr><th scope="row">Passt gut / möglich</th>'+D.map((d,i)=>`<td>${U.filter(u=>/[gof]/.test(u[3][i]||'')).length}</td>`).join('')+'</tr></tfoot>';
+ $('mx').innerHTML=h;
+}
+
+// calendar
+const HOL={'2027-03-26':'Karfreitag','2027-03-29':'Ostermontag','2027-05-06':'Auffahrt','2027-05-17':'Pfingstmontag'};
+const pad=x=>String(x).padStart(2,'0');
+let sel='';
+function renderCal(){
+ const byD={};for(const t of T)if(t.datum)(byD[t.datum]=byD[t.datum]||[]).push(t);
+ if(!sel||!byD[sel])sel=Object.keys(byD).filter(k=>!byD[k][0].ferien).sort()[0]||'';
+ const MN=['Januar','Februar','März','April','Mai','Juni','Juli'];
+ $('months').innerHTML=[2,3,4,5,6].map(m=>{
+  const first=new Date(2027,m-1,1),days=new Date(2027,m,0).getDate(),off=(first.getDay()+6)%7;
+  let c='<b>Mo</b><b>Di</b><b>Mi</b><b>Do</b><b>Fr</b><b>Sa</b><b>So</b>'+'<span></span>'.repeat(off);
+  for(let d=1;d<=days;d++){
+   const iso=`2027-${pad(m)}-${pad(d)}`,l=byD[iso]?.[0],wd=(off+d-1)%7;
+   if(l&&!l.ferien)c+=`<button type="button" data-d="${iso}" class="${isOpen(l)?'op':''}${iso==sel?' sel':''}" style="--c:${teilC[l.teil]||teilC[2]}" aria-label="${esc(fmt(iso)+': '+(isOpen(l)?'offen':l.name))}">${d}</button>`;
+   else if(HOL[iso]||l?.ferien)c+=`<span class="hol" title="${esc(HOL[iso]||l.name||'Ferien')}">${d}</span>`;
+   else c+=`<span class="${wd>4?'we':''}">${d}</span>`;
+  }
+  return `<div class="mo"><h3>${MN[m-1]}</h3><div class="days">${c}</div></div>`}).join('');
+ const nod=T.filter(t=>!t.datum),fer=T.filter(t=>t.ferien&&t.datum);
+ $('detail').innerHTML=(byD[sel]||[]).map(card).join('')+`<ul class="side">${nod.map(t=>`<li><b>Ohne Datum:</b> ${esc(t.name||'offen')}${t.fach?', '+esc(t.fach):''}</li>`).join('')}${fer.map(t=>`<li>${esc(t.name||'Ferien')}: ${fmt(t.datum)} keine Vorlesung</li>`).join('')}${Object.entries(HOL).map(([d,t])=>`<li>${t}: ${short(d)}</li>`).join('')}</ul>`;
+}
+$('callegend').innerHTML=[[teilC[0],P[0]],[teilC[1],P[1]],['var(--acc)','Termin offen'],['var(--no)','Feiertag / Ferien']].map(([c,t])=>`<li><i style="background:${c}"></i>${esc(t)}</li>`).join('');
+$('months').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;sel=b.dataset.d;renderCal()});
+
+// externe
+const openSlots=()=>T.filter(t=>isOpen(t)&&t.datum).sort(byDate);
+function renderExt(){
+ const os=openSlots();
+ $('extintro').textContent=ready?`${E.filter(e=>e.antwort!='zugesagt'&&e.antwort!='abgesagt').length} Einladungen stehen noch aus. Offene Mittwoche: ${os.map(t=>short(t.datum)).join(', ')||'keine'}`:'';
+ $('ext').innerHTML=[...E].sort((a,b)=>(a.reihe||0)-(b.reihe||0)).map(e=>{
+  const st=e.antwort||'anzufragen',tt=e.termin&&T.find(t=>t.datum==e.termin);
+  const take=!ro&&st=='zugesagt'&&tt&&isOpen(tt)?`<button type="button" class="take" data-take="${esc(e.id)}">Am ${short(e.termin)} ins Programm eintragen</button>`:'';
+  return `<article class="card"><div class="d"><span>${esc(e.inst)}</span>${chip(st=='zugesagt'?'zugesagt':st=='abgesagt'?'abgesagt':st)}</div><h3>${esc(e.name)}</h3><dl>
+<div><dt>Wahrscheinliches Thema</dt><dd>${esc(e.thema)}</dd></div>
+<div><dt>Bezug in der Reihe</dt><dd>${esc(e.bezug)}</dd></div>
+<div><dt>Passende Termine</dt><dd class="slots">${(e.slots||[]).map(s=>`<span class="chip${s==e.best?' anzufragen':''}">Mi ${esc(short(s))}</span>`).join('')}</dd></div>
+${e.termin?`<div><dt>Vorgesehener Termin</dt><dd><b>${fmt(e.termin)}</b></dd></div>`:''}
+${e.notiz?`<div><dt>Notiz</dt><dd class="nt">${esc(e.notiz)}</dd></div>`:''}
+${ro?'':`<div><dt>Stand</dt><dd class="sc" role="group" aria-label="Stand ${esc(e.name)}">${Object.entries(ANT).map(([k,t])=>`<button type="button" data-ext="${esc(e.id)}" data-v="${k}" aria-pressed="${st==k}">${t}</button>`).join('')}</dd></div>`}
+</dl>${take}${ro?'':`<button type="button" class="ed" data-eedit="${esc(e.id)}">Termin, Thema, Notiz</button>`}</article>`}).join('');
+ const ab=E.filter(e=>e.antwort=='abgesagt').length,zu=E.filter(e=>e.antwort=='zugesagt').length;
+ $('verdict').innerHTML=!ready||!E.length?'':ab>=2
+ ?`<h3>Zurück auf drei Teile</h3><p>${ab} von ${E.length} haben abgesagt, Teil II wäre zu schmal. Gliederung: I · Umwelt deuten und ordnen (Schroer, Bloch, Dimopoulou), II · Umwelt lesen und aneignen (Schwitter, King), III · Umwelt als Risiko und Ressource (Heitz, Kiener, Mango, Rohr). Freie Termine werden Reserve oder Abschlussdiskussion.</p><button type="button" data-go="drei">Programm in drei Teilen ansehen</button>`
+ :`<h3>Zwei Teile bleiben</h3><p>${zu} Zusage${zu==1?'':'n'}, ${ab} Absage${ab==1?'':'n'}. Erst wenn mindestens zwei der drei Angefragten absagen, wechseln wir auf drei Teile.</p><button type="button" data-go="zwei">Programm in zwei Teilen ansehen</button>`;
+}
+
+// writing
+async function save(path,data,errEl){
+ if(!db)return false;
+ try{await db.doc(path).set({...data,geaendert:new Date().toISOString(),geaendertVon:me});return true}
+ catch(e){
+  if(e?.code=='permission-denied'){ro=true;renderAll();setState('Die Datenbank lässt keine Änderungen zu. Bitte Lena-Sophie Bescheid geben.')}
+  const m='Speichern hat nicht geklappt'+(/unavailable|deadline/.test(e?.code||'')?'. Bitte gleich nochmals versuchen.':'.');
+  if(errEl)errEl.textContent=m;else setState(m);
+  return false}
+}
+const strip=o=>{const c={...o};delete c.id;return c};
+
+// talk dialog
+let editT=null;
+const F=['datum','status','name','fach','gruppe','titel','zusatz','notiz'];
+function openT(t){
+ editT=t?t.id:null;
+ $('dTh').textContent=t?'Termin bearbeiten':'Neuer Termin';
+ for(const f of F)$('t-'+f).value=t?.[f]??'';
+ if(!t)$('t-status').value='anzufragen';
+ $('t-teil').value=String(t?.teil??0);$('t-teil3').value=String(t?.teil3??-1);$('t-ferien').checked=!!t?.ferien;
+ $('t-del').hidden=!t;$('t-err').textContent='';
+ $('dT').showModal();
+}
+$('fT').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const o={};for(const f of F)o[f]=$('t-'+f).value.trim();
+ o.teil=+$('t-teil').value;o.teil3=+$('t-teil3').value;o.ferien=$('t-ferien').checked;
+ const id=editT||('t'+Date.now().toString(36));
+ if(await save('talks/'+id,o,$('t-err'))){$('dT').close();if(o.datum)sel=o.datum}
+});
+$('t-cancel').addEventListener('click',()=>$('dT').close());
+let delArm=false;
+$('t-del').addEventListener('click',async()=>{
+ if(!delArm){delArm=true;$('t-del').textContent='Wirklich löschen?';setTimeout(()=>{delArm=false;$('t-del').textContent='Löschen'},4000);return}
+ delArm=false;$('t-del').textContent='Löschen';
+ try{await db.doc('talks/'+editT).delete();$('dT').close()}catch(_){$('t-err').textContent='Löschen hat nicht geklappt.'}
+});
+$('add').addEventListener('click',()=>openT(null));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b){const t=T.find(x=>x.id==b.dataset.edit);if(t)openT(t)}});
+
+// externe dialog + actions
+let editE=null;
+function openE(x){
+ editE=x.id;$('dEh').textContent=x.name;
+ $('e-antwort').value=x.antwort||'anzufragen';
+ const os=openSlots().map(t=>t.datum);if(x.termin&&!os.includes(x.termin))os.push(x.termin);
+ $('e-termin').innerHTML='<option value="">noch keiner</option>'+os.sort().map(d=>`<option value="${esc(d)}">${fmt(d)}</option>`).join('');
+ $('e-termin').value=x.termin||'';$('e-thema').value=x.thema||'';$('e-notiz').value=x.notiz||'';$('e-err').textContent='';
+ $('dE').showModal();
+}
+$('fE').addEventListener('submit',async e=>{
+ e.preventDefault();const x=E.find(y=>y.id==editE);if(!x)return;
+ const o={...strip(x),antwort:$('e-antwort').value,termin:$('e-termin').value,thema:$('e-thema').value.trim(),notiz:$('e-notiz').value.trim()};
+ if(await save('externe/'+x.id,o,$('e-err')))$('dE').close();
+});
+$('e-cancel').addEventListener('click',()=>$('dE').close());
+$('v-externe').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ext){const x=E.find(y=>y.id==b.dataset.ext);if(x&&x.antwort!=b.dataset.v)await save('externe/'+x.id,{...strip(x),antwort:b.dataset.v})}
+ else if(b.dataset.eedit){const x=E.find(y=>y.id==b.dataset.eedit);if(x)openE(x)}
+ else if(b.dataset.take){const x=E.find(y=>y.id==b.dataset.take),t=x&&T.find(y=>y.datum==x.termin&&isOpen(y));if(t)await save('talks/'+t.id,{...strip(t),name:x.name,fach:x.inst,gruppe:x.gruppe||'',titel:x.thema,status:'zugesagt'})}
+ else if(b.dataset.go){mode=b.dataset.go;renderProg();location.hash='programm'}
+});
+
+// routing
+const VW=['programm','kalender','verfuegbarkeit','externe'];
+function route(){
+ const v=VW.includes(location.hash.slice(1))?location.hash.slice(1):'programm';
+ for(const k of VW)$('v-'+k).hidden=k!=v;
+ document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
+}
+addEventListener('hashchange',route);
+function renderAll(){renderFacts();renderProg();renderCal();renderExt()}
+renderMx();renderAll();route();
+
+// data
+const SEED=[{"op": "set", "path": "talks/t01", "data": {"datum": "2027-02-24", "teil": 0, "teil3": 0, "name": "Silvia Schroer", "fach": "Altes Testament, Bern", "gruppe": "Theologie & Judaistik", "status": "Passt gut", "titel": "Die Numinosität der Umwelt in der Hebräischen Bibel", "zusatz": "Eröffnung", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t02", "data": {"datum": "2027-03-03", "teil": 0, "teil3": 0, "name": "René Bloch", "fach": "Judaistik, Bern", "gruppe": "Theologie & Judaistik", "status": "Möglich", "titel": "Antike Anthropogeographie und die jüdische Diaspora", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t03", "data": {"datum": "2027-03-10", "teil": 0, "teil3": 0, "name": "Athina Dimopoulou", "fach": "Antikes griechisches Recht, Athen", "gruppe": "Recht", "status": "fix", "titel": "Das Verhältnis von Mensch und Natur im griechischen Recht", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t04", "data": {"datum": "2027-03-17", "teil": 0, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Alternativtermin, falls ein Thema besser zu Teil I passt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t05", "data": {"datum": "2027-03-24", "teil": 0, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Frei geworden, da Leonard Kiener in Teil II wechselt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t06", "data": {"datum": "2027-03-31", "teil": 0, "teil3": -1, "name": "Osterferien", "fach": "", "gruppe": "", "status": "", "titel": "Keine Vorlesung", "zusatz": "", "ferien": true, "notiz": ""}}, {"op": "set", "path": "talks/t07", "data": {"datum": "2027-04-07", "teil": 0, "teil3": 1, "name": "Raphael Schwitter", "fach": "Klassische Philologie, Bern", "gruppe": "Philologie & Philosophie", "status": "Passt gut", "titel": "Zerrissene Eingeweide und vernarbte Haut: Ökokritik in der griechisch-römischen Antike", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t08", "data": {"datum": "2027-04-14", "teil": 0, "teil3": 1, "name": "Richard King", "fach": "Philosophie, Bern", "gruppe": "Philologie & Philosophie", "status": "Passt gut", "titel": "Green Antiquity? Aneignung und (Miss)brauch griechischer Philosophie durch die Environmental Humanities", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t09", "data": {"datum": "2027-04-21", "teil": 1, "teil3": 2, "name": "Caroline Heitz / Nick Triozzi", "fach": "Prähistorische Archäologie, Bern", "gruppe": "Archäologie", "status": "Passt gut", "titel": "Climate archaeological perspectives on prehistoric wetland sites around the Alps", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t10", "data": {"datum": "2027-04-28", "teil": 1, "teil3": 2, "name": "Leonard Kiener", "fach": "Alte Geschichte, Bern", "gruppe": "Geschichte", "status": "Passt gut", "titel": "Neues Thema zu Pollendiagrammen (naturwissenschaftlich)", "zusatz": "Titel folgt", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t11", "data": {"datum": "2027-05-05", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Tag vor Auffahrt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t12", "data": {"datum": "2027-05-12", "teil": 1, "teil3": 2, "name": "Elena Mango", "fach": "Archäologie des Mittelmeerraums, Bern", "gruppe": "Archäologie", "status": "Passt gut", "titel": "Beyond History – Natural Hazards in the Western Mediterranean, a case study", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t13", "data": {"datum": "2027-05-19", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t14", "data": {"datum": "2027-05-26", "teil": 1, "teil3": 2, "name": "Christian Rohr", "fach": "Umwelt- und Klimageschichte, Bern", "gruppe": "Geschichte", "status": "Passt gut", "titel": "Trink- und Nutzwasserversorgung als zentrale Herausforderung griechischer und römischer Städte", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t15", "data": {"datum": "2027-06-02", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t16", "data": {"datum": "", "teil": 2, "teil3": 3, "name": "Exkursion Basel", "fach": "Antikenmuseum Basel", "gruppe": "Begleitprogramm", "status": "geplant", "titel": "Ausstellung «Auf und davon! Menschen seit Jahrtausenden unterwegs»", "zusatz": "Datum noch offen", "ferien": false, "notiz": ""}}, {"op": "set", "path": "externe/huebner", "data": {"reihe": 1, "name": "Sabine Hübner", "inst": "Alte Geschichte, Universität Basel", "gruppe": "Geschichte", "thema": "Klimawandel und Wassermangel im römischen Ägypten: Abwanderung aus den Dörfern des Fayum im 3. Jh. n. Chr.", "bezug": "Passt zu Mango (Naturgefahren) und Rohr (Wasserversorgung); zeitlich nahe an von Rummel. Alternativ am 17.03. als Einstimmung auf die Exkursion nach Basel (Ausstellung «Auf und davon!» zu Migration) oder in die Exkursion selbst einbinden.", "slots": ["2027-03-17", "2027-05-05", "2027-05-19", "2027-06-02"], "best": "", "antwort": "anzufragen", "termin": "", "notiz": ""}}, {"op": "set", "path": "externe/rummel", "data": {"reihe": 2, "name": "Philipp von Rummel", "inst": "Prähistorische Archäologie, FU Berlin", "gruppe": "Archäologie", "thema": "Environmental Crisis in the 4th Century CE: Dendroarchäologie und Dendroklimatologie in Norddeutschland im 3./4. Jh. n. Chr. (Projekt mit Ingo Heinrich und Lothar Schulte, DAI). Erste Ergebnisse deuten auf Dürren und Ernteausfälle um 265–282 n. Chr.", "bezug": "Ergänzt Hübner: Krise des 3. Jh. im Norden statt in Ägypten; methodisch nahe am Oeschger-Zentrum.", "slots": ["2027-05-05", "2027-05-19", "2027-06-02"], "best": "", "antwort": "anzufragen", "termin": "", "notiz": ""}}, {"op": "set", "path": "externe/oeschger", "data": {"reihe": 3, "name": "Oeschger-Zentrum (N.N.)", "inst": "Oeschger-Zentrum für Klimaforschung, Universität Bern", "gruppe": "Naturwissenschaften", "thema": "Klimarekonstruktion für die Antike aus naturwissenschaftlicher Sicht (z. B. Baumringe, Eisbohrkerne, Seesedimente); Klimaschwankungen der Römerzeit und Spätantike.", "bezug": "Methodische Grundlage für Teil II; passt direkt nach Heitz und Kiener (05.05.).", "slots": ["2027-05-05", "2027-05-19", "2027-06-02"], "best": "2027-05-05", "antwort": "anzufragen", "termin": "", "notiz": ""}}];
+const FIREBASE_CONFIG={apiKey:"AIzaSyAFL2Mz01jBDTiJwjrsDEqiyrPAQaZ2VuA",authDomain:"kolloquium-fs27.firebaseapp.com",projectId:"kolloquium-fs27",storageBucket:"kolloquium-fs27.firebasestorage.app",messagingSenderId:"1255013128",appId:"1:1255013128:web:7ac9ef69cfaba81e7f0abd"};
+const BOARD='ringvorlesung-fs27';
+const CODE_HASH='16a1489ca7d1d9f1776852f41e41c3462ffa7bee5d44143defff47464ebdf45d';
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+async function connect(){
+ const V='10.12.2';
+ let F,fdb;
+ try{
+  const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  F=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  fdb=F.getFirestore(initializeApp(FIREBASE_CONFIG));
+ }catch(e){ro=true;setState('Die Datenbank konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden.');renderAll();return}
+ const ref=p=>F.doc(fdb,'boards',BOARD,...p.split('/'));
+ db={doc:p=>({set:d=>F.setDoc(ref(p),d),delete:()=>F.deleteDoc(ref(p))}),
+  collection:c=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(fdb,'boards',BOARD,c),cb,err)})};
+ const got={t:false,e:false};
+ const timer=setTimeout(()=>setState('Die Daten sind gerade nicht erreichbar. Die Seite versucht es weiter.'),10000);
+ const done=()=>{if(got.t&&got.e){clearTimeout(timer);ready=true;if(/geladen|erreichbar/.test($('state').textContent))setState('');renderAll()}};
+ const fail=e=>{clearTimeout(timer);console.error(e);setState(e?.code=='permission-denied'?'Die Datenbank verweigert den Zugriff auf diese Planung. Bitte Lena-Sophie Bescheid geben.':'Die Verbindung zu den gemeinsamen Daten ist abgebrochen. Bitte die Seite neu laden.')};
+ db.collection('talks').onSnapshot(s=>{T=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache)got.t=true;if(got.t)done();else{ready=true;renderAll()}},fail);
+ db.collection('externe').onSnapshot(s=>{E=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache)got.e=true;if(got.e)done();else renderAll()},fail);
+}
+document.addEventListener('click',async e=>{
+ if(e.target.id!='seed')return;
+ if(T.length||E.length)return;
+ e.target.disabled=true;e.target.textContent='Wird übernommen …';
+ for(const o of SEED){if(!await save(o.path,o.data)){e.target.disabled=false;e.target.textContent='Stand aus der Excel-Datei übernehmen';return}}
+});
+// gate
+async function enter(code,name){
+ if(await sha(code)!==CODE_HASH)return false;
+ me=name;ls.set('rv.code',code);ls.set('rv.me',name);$('gate').hidden=true;connect();return true;
+}
+$('gf').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const c=$('g-code').value.trim().toLowerCase(),n=$('g-me').value.trim();
+ if(!n){$('g-err').textContent='Bitte deinen Namen angeben.';return}
+ if(!await enter(c,n))$('g-err').textContent='Dieser Zugangscode ist nicht gültig. Bitte nochmals prüfen.';
+});
+(async()=>{
+ const c=ls.get('rv.code'),n=ls.get('rv.me');
+ $('g-me').value=n||'';
+ if(!(c&&n&&await enter(c,n))){$('gate').hidden=false;setState('');$('g-code').focus()}
+})();
+}
+</script>
+</body>
+</html>
