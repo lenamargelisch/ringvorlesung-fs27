@@ -100,8 +100,11 @@ button.tile:hover{border-color:var(--mute)}
 @media(max-width:560px){#man .wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pool{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:var(--card);position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
 @media(max-width:760px){.pool{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}}
-.pc.on{background:var(--card)}
-.pc.on::after{content:'eingeplant';float:right;font-size:10.5px;color:var(--good);font-weight:600;margin-left:6px}
+.tile .emp{font-size:13px;color:var(--mute)}
+.tile .sp{position:relative}
+.tile .rm{position:absolute;top:2px;right:2px;min-height:0;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--mute);font-size:16px;line-height:1;cursor:pointer}
+.tile .rm:hover{background:var(--line);color:var(--ink)}
+.tile .sp .n{padding-right:18px}
 .ref h3{font-size:17px}
 .card.ref .t{font-size:15px;margin:2px 0 0;display:block;-webkit-line-clamp:unset;overflow:visible}
 .pool>b{width:100%;font-size:13px;font-weight:600;color:var(--mute)}
@@ -111,10 +114,11 @@ button.tile:hover{border-color:var(--mute)}
 .tile .sp[draggable=true]{cursor:grab}
 .pickbar{background:var(--head);color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 10px}
 .wk.dragging .tile{transition:background .1s}
+.legend i.t-g{background:var(--good)}.legend i.t-o{background:var(--ok)}.legend i.t-a{background:var(--ask)}
 .tile.t-g{background:color-mix(in srgb,var(--good) 22%,var(--card));border-color:var(--good)}
 .tile.t-o{background:color-mix(in srgb,var(--ok) 30%,var(--card));border-color:var(--ok)}
 .tile.t-a{background:color-mix(in srgb,var(--ask) 30%,var(--card));border-color:var(--ask)}
-.tile.t-n,.tile.t-x{display:none}
+
 .tile.over{outline:3px dashed var(--ink);outline-offset:-3px}
 .tile .td span.av{font-size:12px;font-weight:600;color:var(--ink)}
 .tile .hn{font-size:11.5px;color:var(--mute)}
@@ -200,10 +204,10 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 </div></header>
 
 <nav aria-label="Ansichten"><div class="wrap">
-<a href="#programm">Programmgenerator</a>
+<a href="#programm">Programmgestaltung</a>
 <a href="#referierende">Referierende Bern</a>
 <a href="#verfuegbarkeit">Verfügbarkeit</a>
-<a href="#externe">Externe anfragen</a>
+<a href="#externe">Externe</a>
 </div></nav>
 
 <main class="band"><div class="wrap">
@@ -212,7 +216,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 <section id="v-programm">
 <div class="bar kindbar"><label id="kindl">Programm erstellen</label><div class="seg" role="group" aria-labelledby="kindl" id="kind"><button type="button" data-k="man">Manuell</button><button type="button" data-k="gen">Generator</button></div></div>
 <div id="man" hidden>
-<p class="note" style="margin:0 0 12px">Links die Referierenden, rechts alle Mittwoche. Ziehe einen Namen auf einen Mittwoch (oder tippe zuerst den Namen und dann den Mittwoch an). Sobald ein Name gewählt ist, erscheinen nur die Mittwoche, die laut Umfrage gehen. Ein Klick auf einen belegten Mittwoch öffnet ihn zum Bearbeiten.</p>
+<p class="note" style="margin:0 0 12px">Ein leerer Entwurf zum freien Planen, unabhängig vom Programm. Ziehe einen Namen auf einen Mittwoch (oder tippe zuerst den Namen und dann den Mittwoch an). Dabei werden die Mittwoche grün oder gelb, die laut Umfrage passen. Mit × nimmst du jemanden wieder heraus. Der Entwurf wird gespeichert und ist für alle sichtbar.</p>
 <div class="mgrid"><aside id="pool"></aside><div>
 <p class="pickbar" id="pickbar" hidden></p>
 <div class="wk" id="months"></div>
@@ -249,7 +253,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 <section id="v-externe" hidden>
 <p style="margin-top:0;max-width:70ch" id="extintro"></p>
 <div class="ext" id="ext"></div>
-<div class="verdict" id="verdict"></div>
+<div class="verdict" id="verdict" hidden></div>
 </section>
 
 </div></main>
@@ -349,7 +353,7 @@ function renderFacts(){
 }
 
 // programm
-const MODES=[['zwei','Zwei Teile (aktuell)'],['drei','Drei Teile (Rückfall)'],['chrono','Chronologisch'],['fach','Nach Fach'],['status','Nach Status']];
+const MODES=[['zwei','Zwei Teile (aktuell)'],['drei','Drei Teile (Alternative)'],['chrono','Chronologisch'],['fach','Nach Fach'],['status','Nach Status']];
 try{mode=localStorage.getItem('rv-mode')||mode}catch(e){}
 const edBtn=t=>ro?'':`<button type="button" class="ed" data-edit="${esc(t.id)}">Bearbeiten</button>`;
 const card=t=>{
@@ -369,7 +373,7 @@ function renderProg(){
  if(!ready){$('prog').innerHTML='';return}
  if(!S.length){$('prog').innerHTML='<div class="grp"><h2>Noch keine Termine</h2><p>Die Planung ist noch leer. Du kannst den Stand aus der Excel-Datei übernehmen oder mit «Termin hinzufügen» selbst anfangen.</p>'+(ro?'':'<button type="button" class="addbtn seedbox" id="seed">Stand aus der Excel-Datei übernehmen</button>')+'</div>';return}
  if(mode=='zwei')h=[0,1].map(i=>grp(tname('zwei',i),S.filter(t=>(t.teil??2)==i),M.zwei[i]?.d,C2[i],1)).join('')+grp('Begleitprogramm',S.filter(t=>t.teil==2),'',C2[2]);
- else if(mode=='drei')h=`<p class="note" style="margin:-10px 0 20px">Rückfallplan: gilt, wenn mindestens zwei der drei Angefragten absagen.</p>`+[0,1,2].map(i=>grp(tname('drei',i),S.filter(t=>t.teil3==i),M.drei[i]?.d,C3[i],1)).join('')+grp('Reserve und Abschluss',S.filter(t=>!(t.teil3>=0)&&!t.ferien),'Die frei bleibenden Termine dienen als Reserve oder für eine Abschlussdiskussion.','var(--line)')+grp('Begleitprogramm',S.filter(t=>t.teil3==3),'',C3[3]);
+ else if(mode=='drei')h=`<p class="note" style="margin:-10px 0 20px">Alternative: drei Teile statt zwei.</p>`+[0,1,2].map(i=>grp(tname('drei',i),S.filter(t=>t.teil3==i),M.drei[i]?.d,C3[i],1)).join('')+grp('Reserve und Abschluss',S.filter(t=>!(t.teil3>=0)&&!t.ferien),'Die frei bleibenden Termine dienen als Reserve oder für eine Abschlussdiskussion.','var(--line)')+grp('Begleitprogramm',S.filter(t=>t.teil3==3),'',C3[3]);
  else if(mode=='chrono')h=grp('Alle Termine',S);
  else if(mode=='fach'){const gs=[...new Set(S.filter(t=>t.name&&!t.ferien).map(t=>t.gruppe||'Ohne Fachgruppe'))];h=gs.map(g=>grp(g,S.filter(t=>t.name&&!t.ferien&&(t.gruppe||'Ohne Fachgruppe')==g))).join('')+grp('Noch offen',S.filter(isOpen))}
  else{const ks=['fix','zugesagt','Passt gut','Möglich','anzufragen','geplant','abgesagt'];const L={fix:'Fix','zugesagt':'Zugesagt','Passt gut':'Termin passt gut','Möglich':'Termin möglich','anzufragen':'Noch anzufragen','geplant':'Geplant','abgesagt':'Abgesagt'};h=ks.map(k=>grp(L[k],S.filter(t=>!t.ferien&&(t.status||(isOpen(t)?'anzufragen':''))==k))).join('')}
@@ -397,75 +401,52 @@ const avOf=(name,iso)=>{const u=U.find(r=>nrm(r[0])==nrm(name));if(!u)return '';
 const WEDS=(()=>{const a=[];for(let d=new Date(2027,1,24);d<=new Date(2027,5,2);d.setDate(d.getDate()+7))a.push(`2027-${pad(d.getMonth()+1)}-${pad(d.getDate())}`);return a})();
 let pick=null;
 const hasAv=n=>{const u=U.find(r=>nrm(r[0])==nrm(n));return !!u&&u[3].some(x=>x)};
+let MP={};
 function paint(src){const pn=src?srcName(src):'';
- document.querySelectorAll('#months .tile[data-d]').forEach(el=>{el.classList.remove('t-g','t-o','t-a','t-n','t-x');const sp=el.querySelector('.td span');sp.textContent=sp.dataset.k;sp.classList.remove('av');
-  if(!pn)return;const own=src.t&&el.querySelector(`[data-src="t:${CSS.escape(src.t)}"]`);if(own)return;
-  if(el.classList.contains('xx')){el.classList.add('t-x');return}const av=avOf(pn,el.dataset.d);if(!av){if(hasAv(pn))el.classList.add('t-x');return}
+ document.querySelectorAll('#months .tile[data-d]').forEach(el=>{el.classList.remove('t-g','t-o','t-a','t-n');const sp=el.querySelector('.td span');sp.textContent=sp.dataset.k;sp.classList.remove('av');
+  if(!pn||el.classList.contains('xx'))return;const av=avOf(pn,el.dataset.d);if(!av||av=='n')return;
   el.classList.add('t-'+(av=='f'?'g':av));sp.textContent=AVL[av];sp.classList.add('av')})}
-const srcName=s=>s.t?(T.find(x=>x.id==s.t)?.name||''):U[s.u][0];
+const srcName=s=>s.t?(T.find(x=>x.id==s.t)?.name||''):(U[s.u]?.[0]||'');
+const srcKey=s=>s.t?'t:'+s.t:'u:'+s.u;
+const srcTitle=s=>s.t?(T.find(x=>x.id==s.t)?.titel||''):'';
 function renderCal(){
- const byD={};for(const t of T)if(t.datum)(byD[t.datum]=byD[t.datum]||[]).push(t);
- const ds=new Set([...WEDS,...Object.keys(byD)]);
+ const fer={};for(const t of T)if(t.datum&&t.ferien)fer[t.datum]=t;
  const near=iso=>{const b=new Date(iso);return Object.entries(HOL).filter(([h])=>Math.abs(new Date(h)-b)<=2*864e5).map(([h,n])=>n+' '+short(h))};
  const kw=iso=>{const d=new Date(iso);d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));const y=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil(((d-y)/864e5+1)/7)};
- const pn=pick?srcName(pick):'';
- $('months').innerHTML=[...ds].sort().map((iso,i)=>{
-  const a=byD[iso]||[],hn=near(iso),fe=a.length&&a.every(t=>t.ferien);
-  const top=`<div class="td"><b>${short(iso)}</b><span data-k="${i+1}. Woche · KW ${kw(iso)}">${i+1}. Woche · KW ${kw(iso)}</span></div>`+(hn.length?`<div class="hn">${esc(hn.join(', '))}</div>`:'');
-  const tc='';
-  if(!a.length)return `<div class="tile off${tc}" data-d="${iso}">${top}<div>kein Eintrag</div></div>`;
-  if(fe)return `<div class="tile off xx" data-d="${iso}">${top}<div>${esc(a[0].name||'Ferien')}</div></div>`;
-  const t=a[0],o=isOpen(t);
-  const body=a.filter(x=>!x.ferien).map(x=>`<div class="sp${x.status=='abgesagt'?' xx':''}"${!ro&&!isOpen(x)?` draggable="true" data-src="t:${esc(x.id)}"`:''} style="--c:${isOpen(x)?'var(--open)':'var(--mute)'}"><div class="n">${esc(isOpen(x)?'Offen':x.name)}</div>${x.titel?`<div class="t">${esc(x.titel)}</div>`:''}</div>`).join('');
-  return ro?`<div class="tile${o?' op':''}">${top}${body}</div>`:`<button type="button" class="tile${o?' op':''}${tc}" data-d="${iso}" data-edit="${esc(t.id)}" aria-label="${esc(fmt(iso)+': '+(o?'offen':t.name)+', bearbeiten')}">${top}${body}</button>`}).join('');
- const nod=T.filter(t=>!t.datum);
- $('detail').innerHTML=(ro?nod.map(t=>`<li><b>Ohne Datum:</b> ${esc(t.name||'offen')}</li>`).join(''):'')+`<li>Feiertage: ${Object.entries(HOL).map(([d,t])=>`${t} ${short(d)}`).join(', ')}</li>`;
- // pool
+ $('months').innerHTML=WEDS.map((iso,i)=>{
+  const hn=near(iso),top=`<div class="td"><b>${short(iso)}</b><span data-k="${i+1}. Woche · KW ${kw(iso)}">${i+1}. Woche · KW ${kw(iso)}</span></div>`+(hn.length?`<div class="hn">${esc(hn.join(', '))}</div>`:'');
+  if(fer[iso])return `<div class="tile off xx" data-d="${iso}">${top}<div>${esc(fer[iso].name||'Ferien')}</div></div>`;
+  const k=MP[iso],s=k?parseSrc(k):null,n=s?srcName(s):'';
+  const body=n?`<div class="sp"${ro?'':` draggable="true" data-src="${esc(k)}"`} style="--c:var(--mute)"><div class="n">${esc(n)}</div>${srcTitle(s)?`<div class="t">${esc(srcTitle(s))}</div>`:''}${ro?'':`<button type="button" class="rm" data-rm="${iso}" aria-label="${esc(n)} herausnehmen">×</button>`}</div>`:'<div class="emp">frei</div>';
+  return `<div class="tile" data-d="${iso}">${top}${body}</div>`}).join('');
+ $('detail').innerHTML=`<li>Feiertage: ${Object.entries(HOL).map(([d,t])=>`${t} ${short(d)}`).join(', ')}</li>`;
  if(ro||!ready){$('pool').innerHTML='';$('pool').className='';$('pickbar').hidden=true;return}
- const named=T.filter(t=>t.name&&!t.ferien).sort(byDate);
+ const named=T.filter(t=>t.name&&!t.ferien);
  const missing=U.map((r,i)=>[r,i]).filter(([r])=>!T.some(t=>nrm(t.name)==nrm(r[0])));
- const chip=(src,name,sub,on)=>`<button type="button" class="pc${on?' on':''}${pick&&(pick.t?'t:'+pick.t:'u:'+pick.u)==src?' sel':''}" draggable="true" data-src="${esc(src)}">${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
- $('pool').className='pool';
+ const chip=(src,name,sub)=>`<button type="button" class="pc${pick&&srcKey(pick)==src?' sel':''}" draggable="true" data-src="${esc(src)}">${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
  const bern=named.filter(t=>t.gruppe!='Begleitprogramm').sort((a,b)=>a.name.localeCompare(b.name,'de')),beg=named.filter(t=>t.gruppe=='Begleitprogramm');
- $('pool').innerHTML='<b>Referierende</b>'+bern.map(t=>chip('t:'+t.id,t.name,t.fach,!!t.datum)).join('')+
-  (missing.length?'<b>Noch anzufragen</b>'+missing.map(([r,i])=>chip('u:'+i,r[0],r[1],false)).join(''):'')+
-  (beg.length?'<b>Begleitprogramm</b>'+beg.map(t=>chip('t:'+t.id,t.name,'',!!t.datum)).join(''):'');
- paint(pick);$('pickbar').hidden=!pick;if(pick)$('pickbar').textContent=`${pn} gewählt. Jetzt einen Mittwoch antippen. Nochmals auf den Namen tippen bricht ab.`;
+ $('pool').className='pool';
+ $('pool').innerHTML='<b>Referierende</b>'+bern.map(t=>chip('t:'+t.id,t.name,t.fach)).join('')+
+  (missing.length?'<b>Noch anzufragen</b>'+missing.map(([r,i])=>chip('u:'+i,r[0],r[1])).join(''):'')+
+  (beg.length?'<b>Begleitprogramm</b>'+beg.map(t=>chip('t:'+t.id,t.name,'')).join(''):'');
+ paint(pick);$('pickbar').hidden=!pick;if(pick)$('pickbar').textContent=`${srcName(pick)} gewählt. Jetzt einen Mittwoch antippen. Nochmals auf den Namen tippen bricht ab.`;
 }
 const parseSrc=v=>{if(!v)return null;const[k,id]=[v.slice(0,1),v.slice(2)];return k=='t'?{t:id}:{u:+id}};
-const statusFor=av=>av=='g'||av=='f'?'Passt gut':av=='o'?'Möglich':av=='a'?'anzufragen':'';
-let calMsg='';
+async function saveMP(n){const old=MP;MP=n;renderCal();if(!(await save('meta/manuell',{plan:n}))){MP=old;renderCal()}}
 async function place(src,iso){
  pick=null;
- const name=srcName(src),av=avOf(name,iso);
- const here=T.filter(t=>t.datum==iso);
- if(here.some(t=>t.ferien)){alert('An diesem Mittwoch ist keine Vorlesung.');renderCal();return}
- if(av=='n'&&!confirm(`${name} hat für den ${short(iso)} «nicht möglich» angegeben. Trotzdem eintragen?`)){renderCal();return}
- const tgt=here.find(t=>!t.ferien);
- const pure=t=>{const o={...t};delete o.id;delete o.geaendert;delete o.geaendertVon;return o};
- const ops=[];
- if(src.t){
-  const t=T.find(x=>x.id==src.t);if(!t||t.datum==iso){renderCal();return}
-  const old=t.datum||'',st=statusFor(av),keep=['fix','zugesagt','abgesagt','geplant'].includes(t.status);
-  const nt={...pure(t),datum:iso,status:keep||!st?t.status:st};
-  if(tgt){
-   nt.teil=tgt.teil;nt.teil3=tgt.teil3;
-   const ot={...pure(tgt),datum:old,teil:t.teil,teil3:t.teil3};
-   if(!isOpen(tgt)&&old){const a2=avOf(tgt.name,old),s2=statusFor(a2);if(s2&&!['fix','zugesagt','abgesagt','geplant'].includes(tgt.status))ot.status=s2}
-   if(isOpen(tgt)&&!old)ops.push(['del',tgt.id]);else ops.push(['set',tgt.id,ot]);
-  }
-  ops.push(['set',t.id,nt]);
- }else{
-  const r=U[src.u];
-  const base={name:r[0],fach:r[1],gruppe:'',status:statusFor(av)||'anzufragen',ferien:false,notiz:''};
-  if(tgt&&!isOpen(tgt)){alert(`Der ${short(iso)} ist schon mit ${tgt.name} belegt. Zuerst diesen Vortrag wegziehen.`);renderCal();return}
-  if(tgt)ops.push(['set',tgt.id,{...pure(tgt),...base,titel:tgt.titel&&!/^(Alternativtermin|Frei geworden|Tag vor)/.test(tgt.titel)?tgt.titel:''}]);
-  else ops.push(['set','t'+Date.now().toString(36),{...base,datum:iso,titel:'',zusatz:'',teil:iso>='2027-04-21'?1:0,teil3:-1}]);
- }
- for(const o of ops){if(o[0]=='del'){try{await db.doc('talks/'+o[1]).delete()}catch(e){setState('Löschen hat nicht geklappt.')}}else await save('talks/'+o[1],o[2])}
- renderCal();
+ if(T.some(t=>t.datum==iso&&t.ferien)){renderCal();return}
+ const key=srcKey(src),n={...MP},old=Object.keys(n).find(d=>n[d]==key);
+ if(old==iso){renderCal();return}
+ const av=avOf(srcName(src),iso);
+ if(av=='n'&&!confirm(`${srcName(src)} hat für den ${short(iso)} «nicht möglich» angegeben. Trotzdem eintragen?`)){renderCal();return}
+ const prev=n[iso];
+ if(old)delete n[old];
+ n[iso]=key;
+ if(prev&&old)n[old]=prev;
+ await saveMP(n);
 }
-const calLegend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2;$('callegend').innerHTML=[['var(--open)','Termin offen'],['x','Keine Vorlesung / abgesagt']].map(([c,t])=>`<li><i ${c=='x'?'class="xx"':`style="background:${c}"`}></i>${esc(t)}</li>`).join('')};
+const calLegend=()=>{$('callegend').innerHTML=[['t-g','passt gut'],['t-o','möglich'],['t-a','Vorschlag für Anfrage']].map(([c,t])=>`<li><i class="${c}"></i>${esc(t)}</li>`).join('')+'<li style="color:var(--mute)">Farben erscheinen, sobald ein Name gewählt ist.</li>'};
 (()=>{
  const wk=$('months'),pool=$('pool');
  let drag=null;
@@ -476,7 +457,7 @@ const calLegend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2;$('cal
  wk.addEventListener('dragover',e=>{const t=e.target.closest('.tile[data-d]');if(!t||!drag)return;e.preventDefault();wk.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));t.classList.add('over')});
  wk.addEventListener('drop',e=>{const t=e.target.closest('.tile[data-d]');if(!t)return;e.preventDefault();const s=drag||parseSrc(e.dataTransfer.getData('text/plain'));drag=null;wk.classList.remove('dragging');if(s)place(s,t.dataset.d)});
  pool.addEventListener('click',e=>{const el=e.target.closest('[data-src]');if(!el)return;const s=parseSrc(el.dataset.src);pick=pick&&JSON.stringify(pick)==JSON.stringify(s)?null:s;renderCal()});
- wk.addEventListener('click',e=>{if(!pick)return;const t=e.target.closest('.tile[data-d]');e.stopPropagation();e.preventDefault();if(t)place(pick,t.dataset.d)},true);
+ wk.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();const n={...MP};delete n[rm.dataset.rm];saveMP(n);return}if(!pick)return;const t=e.target.closest('.tile[data-d]');e.stopPropagation();e.preventDefault();if(t)place(pick,t.dataset.d)},true);
 })();
 
 // externe
@@ -620,6 +601,7 @@ async function connect(){
  db={doc:p=>({set:d=>F.setDoc(ref(p),d),delete:()=>F.deleteDoc(ref(p)),onSnapshot:(cb,err)=>F.onSnapshot(ref(p),cb,err)}),
   collection:c=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(fdb,'boards',BOARD,COL[c]||c),cb,err)})};
  db.doc('meta/teile').onSnapshot(d=>{const x=d.exists()?d.data():null;M={zwei:[0,1].map(i=>({...DEF.zwei[i],...(x?.zwei?.[i]||{})})),drei:[0,1,2].map(i=>({...DEF.drei[i],...(x?.drei?.[i]||{})}))};renderAll()},e=>console.warn(e));
+ db.doc('meta/manuell').onSnapshot(d=>{MP=d.exists()?(d.data().plan||{}):{};renderCal()},e=>console.warn(e));
  const got={t:false,e:false};
  const timer=setTimeout(()=>setState('Die Daten sind gerade nicht erreichbar. Die Seite versucht es weiter.'),10000);
  const done=()=>{if(got.t&&got.e){clearTimeout(timer);ready=true;if(/geladen|erreichbar/.test($('state').textContent))setState('');renderAll()}};
