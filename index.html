@@ -92,9 +92,20 @@ button.tile:hover{border-color:var(--mute)}
 .tile.op .sp{background:var(--open2)}
 .tile.off{background:transparent;border-style:dashed;color:var(--mute);min-height:0}
 .tile.off>div:last-child{font-size:13px}
-.pool{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:var(--card)}
+.kindbar{margin-bottom:22px}
+.mgrid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+#man .wk{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){#man .wk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#man .wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pool{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:var(--card);position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
+@media(max-width:760px){.pool{position:static;flex-direction:row;flex-wrap:wrap;max-height:none}}
+.pc.on{background:var(--card)}
+.pc.on::after{content:'eingeplant';float:right;font-size:10.5px;color:var(--good);font-weight:600;margin-left:6px}
+.ref h3{font-size:17px}
+.card.ref .t{font-size:15px;margin:2px 0 0;display:block;-webkit-line-clamp:unset;overflow:visible}
 .pool>b{width:100%;font-size:13px;font-weight:600;color:var(--mute)}
-.pc{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;background:var(--bg);padding:4px 9px;font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:grab;min-height:0;color:var(--ink)}
+.pc{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:4px 9px;font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:grab;min-height:0;color:var(--ink)}
 .pc small{display:block;font-size:11px;color:var(--mute)}
 .pc.sel{outline:3px solid var(--deep);outline-offset:1px}
 .tile .sp[draggable=true]{cursor:grab}
@@ -190,7 +201,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 
 <nav aria-label="Ansichten"><div class="wrap">
 <a href="#programm">Programmgenerator</a>
-<a href="#kalender">Kalender (manuell)</a>
+<a href="#referierende">Referierende Bern</a>
 <a href="#verfuegbarkeit">Verfügbarkeit</a>
 <a href="#externe">Externe anfragen</a>
 </div></nav>
@@ -199,19 +210,27 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 <p class="state" id="state" role="status">Daten werden geladen …</p>
 
 <section id="v-programm">
-<div class="tl" id="tl" aria-hidden="true"></div>
-<div class="tlk" id="tlk" aria-hidden="true"></div>
-<div class="bar"><label id="ordl">Ordnen nach</label><div class="seg" role="group" aria-labelledby="ordl" id="ord"></div><button type="button" class="addbtn" id="add" style="margin-left:auto">Termin hinzufügen</button></div>
-<div id="prog"></div>
-</section>
-
-<section id="v-kalender" hidden>
-<p class="note" style="margin:0 0 10px" id="calhelp">Alle Mittwoche des Semesters. Ein Klick auf einen Termin öffnet ihn zum Bearbeiten.</p>
-<div id="pool"></div>
+<div class="bar kindbar"><label id="kindl">Programm erstellen</label><div class="seg" role="group" aria-labelledby="kindl" id="kind"><button type="button" data-k="man">Manuell</button><button type="button" data-k="gen">Generator</button></div></div>
+<div id="man" hidden>
+<p class="note" style="margin:0 0 12px">Links die Referierenden, rechts alle Mittwoche. Ziehe einen Namen auf einen Mittwoch (oder tippe zuerst den Namen und dann den Mittwoch an). Sobald ein Name gewählt ist, erscheinen nur die Mittwoche, die laut Umfrage gehen. Ein Klick auf einen belegten Mittwoch öffnet ihn zum Bearbeiten.</p>
+<div class="mgrid"><aside id="pool"></aside><div>
 <p class="pickbar" id="pickbar" hidden></p>
 <div class="wk" id="months"></div>
 <ul class="legend" id="callegend"></ul>
 <ul class="side" id="detail"></ul>
+</div></div>
+</div>
+<div id="gen">
+<div class="tl" id="tl" aria-hidden="true"></div>
+<div class="tlk" id="tlk" aria-hidden="true"></div>
+<div class="bar"><label id="ordl">Ordnen nach</label><div class="seg" role="group" aria-labelledby="ordl" id="ord"></div><button type="button" class="addbtn" id="add" style="margin-left:auto">Termin hinzufügen</button></div>
+<div id="prog"></div>
+</div>
+</section>
+
+<section id="v-referierende" hidden>
+<p class="note" style="margin:0 0 14px">Alle Referierenden mit den Titeln, die sie angegeben haben. Änderungen über «Bearbeiten».</p>
+<div class="cards" id="refs"></div>
 </section>
 
 <section id="v-verfuegbarkeit" hidden>
@@ -397,7 +416,7 @@ function renderCal(){
   if(!a.length)return `<div class="tile off${tc}" data-d="${iso}">${top}<div>kein Eintrag</div></div>`;
   if(fe)return `<div class="tile off xx" data-d="${iso}">${top}<div>${esc(a[0].name||'Ferien')}</div></div>`;
   const t=a[0],o=isOpen(t);
-  const body=a.filter(x=>!x.ferien).map(x=>`<div class="sp${x.status=='abgesagt'?' xx':''}"${!ro&&!isOpen(x)?` draggable="true" data-src="t:${esc(x.id)}"`:''} style="--c:${isOpen(x)?'var(--open)':colOf(x)}"><div class="n">${esc(isOpen(x)?'Offen':x.name)}</div>${x.titel?`<div class="t">${esc(x.titel)}</div>`:''}</div>`).join('');
+  const body=a.filter(x=>!x.ferien).map(x=>`<div class="sp${x.status=='abgesagt'?' xx':''}"${!ro&&!isOpen(x)?` draggable="true" data-src="t:${esc(x.id)}"`:''} style="--c:${isOpen(x)?'var(--open)':'var(--mute)'}"><div class="n">${esc(isOpen(x)?'Offen':x.name)}</div>${x.titel?`<div class="t">${esc(x.titel)}</div>`:''}</div>`).join('');
   return ro?`<div class="tile${o?' op':''}">${top}${body}</div>`:`<button type="button" class="tile${o?' op':''}${tc}" data-d="${iso}" data-edit="${esc(t.id)}" aria-label="${esc(fmt(iso)+': '+(o?'offen':t.name)+', bearbeiten')}">${top}${body}</button>`}).join('');
  const nod=T.filter(t=>!t.datum);
  $('detail').innerHTML=(ro?nod.map(t=>`<li><b>Ohne Datum:</b> ${esc(t.name||'offen')}</li>`).join(''):'')+`<li>Feiertage: ${Object.entries(HOL).map(([d,t])=>`${t} ${short(d)}`).join(', ')}</li>`;
@@ -405,11 +424,12 @@ function renderCal(){
  if(ro||!ready){$('pool').innerHTML='';$('pool').className='';$('pickbar').hidden=true;return}
  const named=T.filter(t=>t.name&&!t.ferien).sort(byDate);
  const missing=U.map((r,i)=>[r,i]).filter(([r])=>!T.some(t=>nrm(t.name)==nrm(r[0])));
- const chip=(src,name,sub,c)=>`<button type="button" class="pc${pick&&(pick.t?'t:'+pick.t:'u:'+pick.u)==src?' sel':''}" draggable="true" data-src="${esc(src)}" style="--c:${c}">${esc(name)}<small>${esc(sub)}</small></button>`;
+ const chip=(src,name,sub,on)=>`<button type="button" class="pc${on?' on':''}${pick&&(pick.t?'t:'+pick.t:'u:'+pick.u)==src?' sel':''}" draggable="true" data-src="${esc(src)}">${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</button>`;
  $('pool').className='pool';
- $('pool').innerHTML='<b>Namen auf einen Mittwoch ziehen (oder antippen und dann den Mittwoch antippen). Dann erscheinen nur die Mittwoche, die laut Umfrage gehen: grün passt gut, gelb möglich, blau Vorschlag für die Anfrage.</b>'+
-  named.map(t=>chip('t:'+t.id,t.name,t.datum?short(t.datum):'ohne Termin',colOf(t))).join('')+
-  missing.map(([r,i])=>chip('u:'+i,r[0],'noch ohne Termin','var(--open)')).join('');
+ const bern=named.filter(t=>t.gruppe!='Begleitprogramm').sort((a,b)=>a.name.localeCompare(b.name,'de')),beg=named.filter(t=>t.gruppe=='Begleitprogramm');
+ $('pool').innerHTML='<b>Referierende</b>'+bern.map(t=>chip('t:'+t.id,t.name,t.fach,!!t.datum)).join('')+
+  (missing.length?'<b>Noch anzufragen</b>'+missing.map(([r,i])=>chip('u:'+i,r[0],r[1],false)).join(''):'')+
+  (beg.length?'<b>Begleitprogramm</b>'+beg.map(t=>chip('t:'+t.id,t.name,'',!!t.datum)).join(''):'');
  paint(pick);$('pickbar').hidden=!pick;if(pick)$('pickbar').textContent=`${pn} gewählt. Jetzt einen Mittwoch antippen. Nochmals auf den Namen tippen bricht ab.`;
 }
 const parseSrc=v=>{if(!v)return null;const[k,id]=[v.slice(0,1),v.slice(2)];return k=='t'?{t:id}:{u:+id}};
@@ -562,15 +582,23 @@ $('fM').addEventListener('submit',async e=>{
 });
 
 // routing
-const VW=['programm','kalender','verfuegbarkeit','externe'];
+const VW=['programm','referierende','verfuegbarkeit','externe'];
+let kind='man';try{kind=localStorage.getItem('rv-kind')||'man'}catch(e){}
+function setKind(k){kind=k;try{localStorage.setItem('rv-kind',k)}catch(e){}$('man').hidden=k!='man';$('gen').hidden=k!='gen';$('kind').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));pick=null;renderCal()}
+$('kind').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)setKind(b.dataset.k)});
 function route(){
+ if(location.hash=='#kalender'){setKind('man');history.replaceState(null,'','#programm')}
  const v=VW.includes(location.hash.slice(1))?location.hash.slice(1):'programm';
  for(const k of VW)$('v-'+k).hidden=k!=v;
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+v));
 }
 addEventListener('hashchange',route);
-function renderAll(){renderFacts();renderProg();renderCal();calLegend();renderExt()}
-renderMx();renderAll();route();
+function renderRef(){
+ const a=T.filter(t=>t.name&&!t.ferien&&t.gruppe!='Begleitprogramm').sort((x,y)=>x.name.localeCompare(y.name,'de'));
+ $('refs').innerHTML=a.map(t=>`<article class="card ref${t.status=='abgesagt'?' xx':''}"><h3>${esc(t.name)}</h3><p class="f">${esc(t.fach||'')}</p><p class="t">${t.titel?esc(t.titel):'<span class="f">Noch kein Titel</span>'}${t.zusatz?` <span class="f">(${esc(t.zusatz)})</span>`:''}</p>${t.notiz?`<p class="nt">${esc(t.notiz)}</p>`:''}${edBtn(t)}</article>`).join('')||'<p class="note">Noch keine Referierenden eingetragen.</p>';
+}
+function renderAll(){renderFacts();renderProg();renderCal();calLegend();renderExt();renderRef()}
+renderMx();renderAll();setKind(kind);route();
 
 // data
 const SEED=[{"op": "set", "path": "talks/t01", "data": {"datum": "2027-02-24", "teil": 0, "teil3": 0, "name": "Silvia Schroer", "fach": "Altes Testament, Bern", "gruppe": "Theologie & Judaistik", "status": "Passt gut", "titel": "Die Numinosität der Umwelt in der Hebräischen Bibel", "zusatz": "Eröffnung", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t02", "data": {"datum": "2027-03-03", "teil": 0, "teil3": 0, "name": "René Bloch", "fach": "Judaistik, Bern", "gruppe": "Theologie & Judaistik", "status": "Möglich", "titel": "Antike Anthropogeographie und die jüdische Diaspora", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t03", "data": {"datum": "2027-03-10", "teil": 0, "teil3": 0, "name": "Athina Dimopoulou", "fach": "Antikes griechisches Recht, Athen", "gruppe": "Recht", "status": "fix", "titel": "Das Verhältnis von Mensch und Natur im griechischen Recht", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t04", "data": {"datum": "2027-03-17", "teil": 0, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Alternativtermin, falls ein Thema besser zu Teil I passt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t05", "data": {"datum": "2027-03-24", "teil": 0, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Frei geworden, da Leonard Kiener in Teil II wechselt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t06", "data": {"datum": "2027-03-31", "teil": 0, "teil3": -1, "name": "Osterferien", "fach": "", "gruppe": "", "status": "", "titel": "Keine Vorlesung", "zusatz": "", "ferien": true, "notiz": ""}}, {"op": "set", "path": "talks/t07", "data": {"datum": "2027-04-07", "teil": 0, "teil3": 1, "name": "Raphael Schwitter", "fach": "Klassische Philologie, Bern", "gruppe": "Philologie & Philosophie", "status": "Passt gut", "titel": "Zerrissene Eingeweide und vernarbte Haut: Ökokritik in der griechisch-römischen Antike", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t08", "data": {"datum": "2027-04-14", "teil": 0, "teil3": 1, "name": "Richard King", "fach": "Philosophie, Bern", "gruppe": "Philologie & Philosophie", "status": "Passt gut", "titel": "Green Antiquity? Aneignung und (Miss)brauch griechischer Philosophie durch die Environmental Humanities", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t09", "data": {"datum": "2027-04-21", "teil": 1, "teil3": 2, "name": "Caroline Heitz / Nick Triozzi", "fach": "Prähistorische Archäologie, Bern", "gruppe": "Archäologie", "status": "Passt gut", "titel": "Climate archaeological perspectives on prehistoric wetland sites around the Alps", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t10", "data": {"datum": "2027-04-28", "teil": 1, "teil3": 2, "name": "Leonard Kiener", "fach": "Alte Geschichte, Bern", "gruppe": "Geschichte", "status": "Passt gut", "titel": "Neues Thema zu Pollendiagrammen (naturwissenschaftlich)", "zusatz": "Titel folgt", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t11", "data": {"datum": "2027-05-05", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "Tag vor Auffahrt", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t12", "data": {"datum": "2027-05-12", "teil": 1, "teil3": 2, "name": "Elena Mango", "fach": "Archäologie des Mittelmeerraums, Bern", "gruppe": "Archäologie", "status": "Passt gut", "titel": "Beyond History – Natural Hazards in the Western Mediterranean, a case study", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t13", "data": {"datum": "2027-05-19", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t14", "data": {"datum": "2027-05-26", "teil": 1, "teil3": 2, "name": "Christian Rohr", "fach": "Umwelt- und Klimageschichte, Bern", "gruppe": "Geschichte", "status": "Passt gut", "titel": "Trink- und Nutzwasserversorgung als zentrale Herausforderung griechischer und römischer Städte", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t15", "data": {"datum": "2027-06-02", "teil": 1, "teil3": -1, "name": "", "fach": "", "gruppe": "", "status": "anzufragen", "titel": "", "zusatz": "", "ferien": false, "notiz": ""}}, {"op": "set", "path": "talks/t16", "data": {"datum": "", "teil": 2, "teil3": 3, "name": "Exkursion Basel", "fach": "Antikenmuseum Basel", "gruppe": "Begleitprogramm", "status": "geplant", "titel": "Ausstellung «Auf und davon! Menschen seit Jahrtausenden unterwegs»", "zusatz": "Datum noch offen", "ferien": false, "notiz": ""}}, {"op": "set", "path": "externe/huebner", "data": {"reihe": 1, "name": "Sabine Hübner", "inst": "Alte Geschichte, Universität Basel", "gruppe": "Geschichte", "thema": "Klimawandel und Wassermangel im römischen Ägypten: Abwanderung aus den Dörfern des Fayum im 3. Jh. n. Chr.", "bezug": "Passt zu Mango (Naturgefahren) und Rohr (Wasserversorgung); zeitlich nahe an von Rummel. Alternativ am 17.03. als Einstimmung auf die Exkursion nach Basel (Ausstellung «Auf und davon!» zu Migration) oder in die Exkursion selbst einbinden.", "slots": ["2027-03-17", "2027-05-05", "2027-05-19", "2027-06-02"], "best": "", "antwort": "anzufragen", "termin": "", "notiz": ""}}, {"op": "set", "path": "externe/rummel", "data": {"reihe": 2, "name": "Philipp von Rummel", "inst": "Prähistorische Archäologie, FU Berlin", "gruppe": "Archäologie", "thema": "Environmental Crisis in the 4th Century CE: Dendroarchäologie und Dendroklimatologie in Norddeutschland im 3./4. Jh. n. Chr. (Projekt mit Ingo Heinrich und Lothar Schulte, DAI). Erste Ergebnisse deuten auf Dürren und Ernteausfälle um 265–282 n. Chr.", "bezug": "Ergänzt Hübner: Krise des 3. Jh. im Norden statt in Ägypten; methodisch nahe am Oeschger-Zentrum.", "slots": ["2027-05-05", "2027-05-19", "2027-06-02"], "best": "", "antwort": "anzufragen", "termin": "", "notiz": ""}}, {"op": "set", "path": "externe/oeschger", "data": {"reihe": 3, "name": "Oeschger-Zentrum (N.N.)", "inst": "Oeschger-Zentrum für Klimaforschung, Universität Bern", "gruppe": "Naturwissenschaften", "thema": "Klimarekonstruktion für die Antike aus naturwissenschaftlicher Sicht (z. B. Baumringe, Eisbohrkerne, Seesedimente); Klimaschwankungen der Römerzeit und Spätantike.", "bezug": "Methodische Grundlage für Teil II; passt direkt nach Heitz und Kiener (05.05.).", "slots": ["2027-05-05", "2027-05-19", "2027-06-02"], "best": "2027-05-05", "antwort": "anzufragen", "termin": "", "notiz": ""}}];
