@@ -272,7 +272,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 <label class="fd w">Vortragstitel<textarea id="t-titel"></textarea></label>
 <label class="fd w">Zusatz<input id="t-zusatz" autocomplete="off" placeholder="z. B. Eröffnung, Titel folgt"></label>
 <label class="fd">Teil (zwei Teile)<select id="t-teil"><option value="0">Teil I</option><option value="1">Teil II</option><option value="2">Begleitprogramm</option></select></label>
-<label class="fd">Teil (drei Teile)<select id="t-teil3"><option value="-1">Reserve / offen</option><option value="0">I · deuten und ordnen</option><option value="1">II · lesen und aneignen</option><option value="2">III · Risiko und Ressource</option><option value="3">Begleitprogramm</option></select></label>
+<label class="fd" hidden>Teil (drei Teile)<select id="t-teil3"><option value="-1">Reserve / offen</option><option value="0">I · deuten und ordnen</option><option value="1">II · lesen und aneignen</option><option value="2">III · Risiko und Ressource</option><option value="3">Begleitprogramm</option></select></label>
 <label class="fd w" style="flex-direction:row;display:flex;gap:10px;align-items:center"><input type="checkbox" id="t-ferien" style="width:22px;min-height:22px"> Keine Vorlesung (Ferien)</label>
 <label class="fd w">Notiz<textarea id="t-notiz"></textarea></label>
 </div>
@@ -283,7 +283,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 
 <dialog id="dM" aria-labelledby="dMh"><form id="fM" method="dialog">
 <h2 id="dMh">Teile beschreiben</h2>
-<p class="note" style="margin:0">Titel und kurze Beschreibung je Teil. Sie erscheinen über den Karten, im Kalender und in der Empfehlung.</p>
+<p class="note" style="margin:0">Titel und kurze Beschreibung je Teil. Sie erscheinen in der Programmgestaltung über den Vorträgen.</p>
 <div class="fg" id="mfields"></div>
 <p class="err" id="m-err"></p>
 <div class="acts"><button type="button" id="m-cancel">Abbrechen</button><button type="submit" class="pri">Speichern</button></div>
@@ -359,8 +359,9 @@ function renderFacts(){
 }
 
 // programm
-const MODES=[['zwei','Zwei Teile (aktuell)'],['drei','Drei Teile (Alternative)'],['chrono','Chronologisch'],['fach','Nach Fach'],['status','Nach Status']];
+const MODES=[['zwei','Zwei Teile'],['chrono','Chronologisch'],['fach','Nach Fach'],['status','Nach Status']];
 try{mode=localStorage.getItem('rv-mode')||mode}catch(e){}
+if(!MODES.some(m=>m[0]==mode))mode='zwei';
 const edBtn=t=>ro?'':`<button type="button" class="ed" data-edit="${esc(t.id)}">Bearbeiten</button>`;
 const card=t=>{
  const nt=t.notiz?`<p class="nt">${esc(t.notiz)}</p>`:'';
@@ -370,8 +371,8 @@ const card=t=>{
 const cnt=a=>{const k=a.filter(t=>t.name&&!t.ferien).length,o=a.filter(isOpen).length;return `${k} Vortr${k==1?'ag':'äge'}${o?` · ${o} offen`:''}`};
 const grp=(h,a,desc,c,keep)=>a.length||keep?`<div class="grp"><h2>${c?`<i style="--c:${c}"></i>`:''}${esc(h)}<small>${esc(cnt(a))}</small></h2>${desc?`<p class="${c?'desc':''}">${esc(desc)}</p>`:''}<div class="cards">${a.map(card).join('')}</div></div>`:'';
 const legend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2,n=k=='drei'?3:2;
- if(mode=='zwei'||mode=='drei')return `<div class="teilbar">Die Farben zeigen die Teile der ${k=='drei'?'Gliederung in drei Teilen':'aktuellen Gliederung in zwei Teilen'}.${ro?'':' <button type="button" class="ed" id="editM">Teile beschreiben</button>'}</div>`;
- return `<div class="teilbar">Farben nach Teil (zwei Teile): ${[0,1].map(i=>`<span><i style="--c:${C2[i]}"></i>${esc(tname('zwei',i))}</span>`).join('')}<span><i style="--c:var(--p4)"></i>Begleitprogramm</span><span><i style="--c:var(--open)"></i>Termin offen</span><span><i class="xx"></i>Keine Vorlesung / abgesagt</span></div>`};
+ if(mode=='zwei'||mode=='drei')return `<div class="teilbar">Die Farben zeigen die beiden Teile.${ro?'':' <button type="button" class="ed" id="editM">Teile beschreiben</button>'}</div>`;
+ return `<div class="teilbar">Farben nach Teil: ${[0,1].map(i=>`<span><i style="--c:${C2[i]}"></i>${esc(tname('zwei',i))}</span>`).join('')}<span><i style="--c:var(--p4)"></i>Begleitprogramm</span><span><i style="--c:var(--open)"></i>Termin offen</span><span><i class="xx"></i>Keine Vorlesung / abgesagt</span></div>`};
 function renderProg(){
  $('ord').innerHTML=MODES.map(([k,t])=>`<button type="button" data-m="${k}" aria-pressed="${k==mode}">${t}</button>`).join('');
  $('add').hidden=ro||!ready;$('eadd').hidden=ro||!ready;
@@ -561,9 +562,9 @@ $('v-externe').addEventListener('click',async e=>{
 });
 
 // teile-dialog
-const MF=[['zwei',0],['zwei',1],['drei',0],['drei',1],['drei',2]];
+const MF=[['zwei',0],['zwei',1]];
 function openM(){
- $('mfields').innerHTML=MF.map(([k,i])=>`<label class="fd w">${k=='zwei'?'Zwei Teile':'Drei Teile'} · Teil ${RN[i]} · Titel<input id="m-${k}${i}t" autocomplete="off"></label><label class="fd w">Beschreibung<textarea id="m-${k}${i}d"></textarea></label>`).join('');
+ $('mfields').innerHTML=MF.map(([k,i])=>`<label class="fd w">Teil ${RN[i]} · Titel<input id="m-${k}${i}t" autocomplete="off"></label><label class="fd w">Beschreibung<textarea id="m-${k}${i}d"></textarea></label>`).join('');
  for(const[k,i] of MF){$(`m-${k}${i}t`).value=M[k][i]?.t||'';$(`m-${k}${i}d`).value=M[k][i]?.d||''}
  $('m-err').textContent='';$('dM').showModal();
 }
@@ -571,7 +572,7 @@ document.addEventListener('click',e=>{if(e.target.id=='editM')openM()});
 $('m-cancel').addEventListener('click',()=>$('dM').close());
 $('fM').addEventListener('submit',async e=>{
  e.preventDefault();
- const o={zwei:[0,1].map(i=>({t:$(`m-zwei${i}t`).value.trim()||DEF.zwei[i].t,d:$(`m-zwei${i}d`).value.trim()})),drei:[0,1,2].map(i=>({t:$(`m-drei${i}t`).value.trim()||DEF.drei[i].t,d:$(`m-drei${i}d`).value.trim()}))};
+ const o={zwei:[0,1].map(i=>({t:$(`m-zwei${i}t`).value.trim()||DEF.zwei[i].t,d:$(`m-zwei${i}d`).value.trim()})),drei:M.drei};
  if(await save('meta/teile',o,$('m-err')))$('dM').close();
 });
 
