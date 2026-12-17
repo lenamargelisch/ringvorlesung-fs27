@@ -103,7 +103,7 @@ button.tile:hover{border-color:var(--mute)}
 .tile.t-g{background:color-mix(in srgb,var(--good) 22%,var(--card));border-color:var(--good)}
 .tile.t-o{background:color-mix(in srgb,var(--ok) 30%,var(--card));border-color:var(--ok)}
 .tile.t-a{background:color-mix(in srgb,var(--ask) 30%,var(--card));border-color:var(--ask)}
-.tile.t-n{opacity:.45;border-style:dashed}
+.tile.t-n,.tile.t-x{display:none}
 .tile.over{outline:3px dashed var(--ink);outline-offset:-3px}
 .tile .td span.av{font-size:12px;font-weight:600;color:var(--ink)}
 .tile .hn{font-size:11.5px;color:var(--mute)}
@@ -377,9 +377,11 @@ const nrm=x=>(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 const avOf=(name,iso)=>{const u=U.find(r=>nrm(r[0])==nrm(name));if(!u)return '';const i=D.indexOf(short(iso));return i<0?'':(u[3][i]||'')};
 const WEDS=(()=>{const a=[];for(let d=new Date(2027,1,24);d<=new Date(2027,5,2);d.setDate(d.getDate()+7))a.push(`2027-${pad(d.getMonth()+1)}-${pad(d.getDate())}`);return a})();
 let pick=null;
+const hasAv=n=>{const u=U.find(r=>nrm(r[0])==nrm(n));return !!u&&u[3].some(x=>x)};
 function paint(src){const pn=src?srcName(src):'';
- document.querySelectorAll('#months .tile[data-d]').forEach(el=>{el.classList.remove('t-g','t-o','t-a','t-n');const sp=el.querySelector('.td span');sp.textContent=sp.dataset.k;sp.classList.remove('av');
-  if(!pn||el.classList.contains('xx'))return;const av=avOf(pn,el.dataset.d);if(!av)return;
+ document.querySelectorAll('#months .tile[data-d]').forEach(el=>{el.classList.remove('t-g','t-o','t-a','t-n','t-x');const sp=el.querySelector('.td span');sp.textContent=sp.dataset.k;sp.classList.remove('av');
+  if(!pn)return;const own=src.t&&el.querySelector(`[data-src="t:${CSS.escape(src.t)}"]`);if(own)return;
+  if(el.classList.contains('xx')){el.classList.add('t-x');return}const av=avOf(pn,el.dataset.d);if(!av){if(hasAv(pn))el.classList.add('t-x');return}
   el.classList.add('t-'+(av=='f'?'g':av));sp.textContent=AVL[av];sp.classList.add('av')})}
 const srcName=s=>s.t?(T.find(x=>x.id==s.t)?.name||''):U[s.u][0];
 function renderCal(){
@@ -405,7 +407,7 @@ function renderCal(){
  const missing=U.map((r,i)=>[r,i]).filter(([r])=>!T.some(t=>nrm(t.name)==nrm(r[0])));
  const chip=(src,name,sub,c)=>`<button type="button" class="pc${pick&&(pick.t?'t:'+pick.t:'u:'+pick.u)==src?' sel':''}" draggable="true" data-src="${esc(src)}" style="--c:${c}">${esc(name)}<small>${esc(sub)}</small></button>`;
  $('pool').className='pool';
- $('pool').innerHTML='<b>Namen auf einen Mittwoch ziehen (oder antippen und dann den Mittwoch antippen). Beim Ziehen färben sich die Mittwoche nach der Umfrage: grün passt gut, gelb möglich, blau Vorschlag für Anfrage, blass nicht möglich.</b>'+
+ $('pool').innerHTML='<b>Namen auf einen Mittwoch ziehen (oder antippen und dann den Mittwoch antippen). Dann erscheinen nur die Mittwoche, die laut Umfrage gehen: grün passt gut, gelb möglich, blau Vorschlag für die Anfrage.</b>'+
   named.map(t=>chip('t:'+t.id,t.name,t.datum?short(t.datum):'ohne Termin',colOf(t))).join('')+
   missing.map(([r,i])=>chip('u:'+i,r[0],'noch ohne Termin','var(--open)')).join('');
  paint(pick);$('pickbar').hidden=!pick;if(pick)$('pickbar').textContent=`${pn} gewählt. Jetzt einen Mittwoch antippen. Nochmals auf den Namen tippen bricht ab.`;
@@ -443,7 +445,7 @@ async function place(src,iso){
  for(const o of ops){if(o[0]=='del'){try{await db.doc('talks/'+o[1]).delete()}catch(e){setState('Löschen hat nicht geklappt.')}}else await save('talks/'+o[1],o[2])}
  renderCal();
 }
-const calLegend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2;$('callegend').innerHTML=[...[0,1,2].slice(0,k=='drei'?3:2).map(i=>[C[i],tname(k,i)]),['var(--open)','Termin offen'],['x','Keine Vorlesung / abgesagt']].map(([c,t])=>`<li><i ${c=='x'?'class="xx"':`style="background:${c}"`}></i>${esc(t)}</li>`).join('')};
+const calLegend=()=>{const k=mode=='drei'?'drei':'zwei',C=k=='drei'?C3:C2;$('callegend').innerHTML=[['var(--open)','Termin offen'],['x','Keine Vorlesung / abgesagt']].map(([c,t])=>`<li><i ${c=='x'?'class="xx"':`style="background:${c}"`}></i>${esc(t)}</li>`).join('')};
 (()=>{
  const wk=$('months'),pool=$('pool');
  let drag=null;
