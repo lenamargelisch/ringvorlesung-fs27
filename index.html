@@ -271,6 +271,7 @@ input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-
 <label class="fd">Fachgruppe<input id="t-gruppe" list="gruppen" autocomplete="off"></label>
 <label class="fd w">Vortragstitel<textarea id="t-titel"></textarea></label>
 <label class="fd w">Zusatz<input id="t-zusatz" autocomplete="off" placeholder="z. B. Eröffnung, Titel folgt"></label>
+<label class="fd">Epoche<select id="t-epoche"></select></label>
 <label class="fd">Teil (zwei Teile)<select id="t-teil"><option value="0">Teil I</option><option value="1">Teil II</option><option value="2">Begleitprogramm</option></select></label>
 <label class="fd" hidden>Teil (drei Teile)<select id="t-teil3"><option value="-1">Reserve / offen</option><option value="0">I · deuten und ordnen</option><option value="1">II · lesen und aneignen</option><option value="2">III · Risiko und Ressource</option><option value="3">Begleitprogramm</option></select></label>
 <label class="fd w" style="flex-direction:row;display:flex;gap:10px;align-items:center"><input type="checkbox" id="t-ferien" style="width:22px;min-height:22px"> Keine Vorlesung (Ferien)</label>
@@ -359,7 +360,10 @@ function renderFacts(){
 }
 
 // programm
-const MODES=[['zwei','Zwei Teile'],['chrono','Nach Datum'],['fach','Nach Fach']];
+const MODES=[['zwei','Thematisch'],['epoche','Chronologisch'],['fach','Nach Fach']];
+const EP=['Prähistorie','Alter Orient und Hebräische Bibel','Griechische Antike','Hellenismus und griechisch-römische Antike','Römische Kaiserzeit','Spätantike','Epochenübergreifend'];
+const EPDEF={'caroline heitz / nick triozzi':0,'silvia schroer':1,'athina dimopoulou':2,'richard king':2,'raphael schwitter':3,'rené bloch':3,'christian rohr':3,'elena mango':3,'sabine hübner':4,'philipp von rummel':5,'leonard kiener':6,'oeschger-zentrum (n.n.)':6};
+const epOf=t=>t.epoche!=null&&t.epoche!==''&&t.epoche>=0?+t.epoche:(EPDEF[(t.name||'').toLowerCase().trim()]??-1);
 try{mode=localStorage.getItem('rv-mode')||mode}catch(e){}
 if(!MODES.some(m=>m[0]==mode))mode='zwei';
 const edBtn=t=>ro?'':`<button type="button" class="ed" data-edit="${esc(t.id)}">Bearbeiten</button>`;
@@ -381,7 +385,7 @@ function renderProg(){
  if(!S.length){$('prog').innerHTML='<div class="grp"><h2>Noch keine Termine</h2><p>Die Planung ist noch leer. Du kannst den Stand aus der Excel-Datei übernehmen oder mit «Termin hinzufügen» selbst anfangen.</p>'+(ro?'':'<button type="button" class="addbtn seedbox" id="seed">Stand aus der Excel-Datei übernehmen</button>')+'</div>';return}
  if(mode=='zwei')h=[0,1].map(i=>grp(tname('zwei',i),S.filter(t=>(t.teil??2)==i),M.zwei[i]?.d,C2[i],1)).join('')+grp('Begleitprogramm',S.filter(t=>t.teil==2),'',C2[2]);
  else if(mode=='drei')h=`<p class="note" style="margin:-10px 0 20px">Alternative: drei Teile statt zwei.</p>`+[0,1,2].map(i=>grp(tname('drei',i),S.filter(t=>t.teil3==i),M.drei[i]?.d,C3[i],1)).join('')+grp('Reserve und Abschluss',S.filter(t=>!(t.teil3>=0)&&!t.ferien),'Die frei bleibenden Termine dienen als Reserve oder für eine Abschlussdiskussion.','var(--line)')+grp('Begleitprogramm',S.filter(t=>t.teil3==3),'',C3[3]);
- else if(mode=='chrono')h=grp('Alle Termine',S);
+ else if(mode=='epoche'){const A=S.filter(t=>t.name&&!t.ferien&&t.gruppe!='Begleitprogramm');h=`<p class="note" style="margin:-10px 0 20px">Geordnet nach der Epoche, um die es im Vortrag geht, von der Prähistorie bis zur Spätantike. Die Epoche lässt sich beim Bearbeiten eines Vortrags ändern.</p>`+EP.map((e,i)=>grp(e,A.filter(t=>epOf(t)==i))).join('')+grp('Epoche noch nicht zugeordnet',A.filter(t=>epOf(t)<0))}
  else if(mode=='fach'){const gs=[...new Set(S.filter(t=>t.name&&!t.ferien).map(t=>t.gruppe||'Ohne Fachgruppe'))];h=gs.map(g=>grp(g,S.filter(t=>t.name&&!t.ferien&&(t.gruppe||'Ohne Fachgruppe')==g))).join('')+grp('Noch offen',S.filter(isOpen))}
  else{const ks=['fix','zugesagt','Passt gut','Möglich','anzufragen','geplant','abgesagt'];const L={fix:'Fix','zugesagt':'Zugesagt','Passt gut':'Termin passt gut','Möglich':'Termin möglich','anzufragen':'Noch anzufragen','geplant':'Geplant','abgesagt':'Abgesagt'};h=ks.map(k=>grp(L[k],S.filter(t=>!t.ferien&&(t.status||(isOpen(t)?'anzufragen':''))==k))).join('')}
  $('prog').innerHTML=legend()+h;
@@ -510,14 +514,14 @@ function openT(t){
  $('dTh').textContent=t?'Termin bearbeiten':'Neuer Termin';
  for(const f of F)$('t-'+f).value=t?.[f]??'';
  if(!t)$('t-status').value='anzufragen';
- $('t-teil').value=String(t?.teil??0);$('t-teil3').value=String(t?.teil3??-1);$('t-ferien').checked=!!t?.ferien;
+ $('t-epoche').innerHTML='<option value="-1">noch offen</option>'+EP.map((e,i)=>`<option value="${i}">${esc(e)}</option>`).join('');$('t-epoche').value=String(t?epOf(t):-1);$('t-teil').value=String(t?.teil??0);$('t-teil3').value=String(t?.teil3??-1);$('t-ferien').checked=!!t?.ferien;
  $('t-del').hidden=!t;$('t-err').textContent='';
  $('dT').showModal();
 }
 $('fT').addEventListener('submit',async e=>{
  e.preventDefault();
  const o={};for(const f of F)o[f]=$('t-'+f).value.trim();
- o.teil=+$('t-teil').value;o.teil3=+$('t-teil3').value;o.ferien=$('t-ferien').checked;
+ o.teil=+$('t-teil').value;o.epoche=+$('t-epoche').value;o.teil3=+$('t-teil3').value;o.ferien=$('t-ferien').checked;
  const id=editT||('t'+Date.now().toString(36));
  if(await save('talks/'+id,o,$('t-err'))){$('dT').close()}
 });
